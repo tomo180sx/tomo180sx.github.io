@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マイガレージ</title>
+<meta name="description" content="愛車のオイル・オイルフィルター交換記録と車両書類の写真を端末内で管理するアプリ">
+<meta name="theme-color" content="#152431">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f4;color:#18242f;font:16px system-ui,sans-serif}header{background:#152431;color:white;padding:2rem max(5vw,calc((100vw - 900px)/2));border-bottom:5px solid #eb9b4b}h1,h2,p{margin:0 0 .65rem}h1{font-size:2.2rem}header p{color:#dce6ee;margin:0}main{max-width:940px;margin:auto;padding:1.25rem;display:grid;gap:1rem;grid-template-columns:1fr 1.45fr}section{background:#fff;border:1px solid #dce3e8;border-radius:16px;padding:1.25rem;min-width:0}section:last-of-type{grid-column:1/-1}.maintenance{display:grid;gap:1rem;min-width:0}.maintenance h2{overflow-wrap:anywhere}.maintenance .heading{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.75rem;align-items:center}.heading label{margin:0}.heading input{margin:0}.history-detail{display:block;overflow-wrap:anywhere}li button{flex-shrink:0}h2{font-size:1.2rem}label{display:block;margin-top:1rem;font-weight:600}input,select,button,a.action{font:inherit;min-height:44px;border-radius:8px}input,select{width:100%;padding:.55rem;border:1px solid #8797a5;margin:.35rem 0 .65rem;background:white}button,a.action{background:#213b50;color:white;border:0;padding:.65rem .9rem;cursor:pointer}button:disabled{opacity:.45;cursor:default}.secondary,a.action{background:#eaf0f5;color:#213b50}a.action{display:inline-flex;align-items:center;text-decoration:none}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.latest{margin:1.15rem 0 .5rem;padding:.8rem;border-radius:10px;background:#fdf1e4}ul{padding:0;margin:0;list-style:none}li{display:flex;align-items:center;justify-content:space-between;padding:.45rem 0;border-top:1px solid #e3e9ee;gap:.5rem}.muted,small{color:#4f6070}#message{grid-column:1/-1;margin:0;color:#23465b}#message:empty{display:none}[hidden]{display:none!important}@media(max-width:650px){main{grid-template-columns:1fr}header{padding:1.4rem}}
+.view-nav,.settings,.backup{grid-column:1/-1}.view-nav{display:flex;gap:.5rem}.view-nav button[aria-pressed="false"]{background:#fff;color:#213b50}.settings-form{display:flex;gap:.5rem;align-items:center}.settings-form input{margin:.35rem 0}.settings-form button{flex-shrink:0}.settings>div+div{margin-top:1rem}.heading select{margin:0}
+.about{margin:1rem 0 0;font-size:.9rem}.about a{color:#213b50}
+.row-actions{display:flex;gap:.4rem;flex-wrap:wrap;flex-shrink:0}.danger{background:#fff;color:#a32020;border:1px solid #d8a5a5}.car-tools{margin-top:.25rem}#rename{margin-top:.5rem;padding:.75rem;border-radius:10px;background:#f3f6f9}#rename label{margin-top:0}
+.documents{grid-column:1/-1}.documents form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:.75rem;align-items:end}.documents form label{margin:0}.documents input,.documents select{margin:.35rem 0 0}.document-actions{display:flex;gap:.4rem;flex-wrap:wrap}.document-label{overflow-wrap:anywhere}.document-label small{display:block}dialog{border:0;border-radius:12px;max-width:min(95vw,1000px);padding:1rem}dialog::backdrop{background:#152431aa}dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margin:.75rem auto 0}@media(max-width:650px){.documents form{grid-template-columns:1fr}.documents form button{justify-self:start}}
+</style>
+<header><h1>マイガレージ</h1><p>愛車のオイル・オイルフィルター交換記録</p></header>
+<main>
+<nav class="view-nav" aria-label="画面切り替え"><button type="button" id="vehicles-view" aria-pressed="true">車両</button><button type="button" id="settings-view" aria-pressed="false">設定</button></nav>
+<section><h2>車両</h2><form id="add"><label for="name">車の名前</label><input id="name" maxlength="80" required placeholder="例 BMW 320i"><button>車を登録</button></form><label for="cars">記録を表示する車</label><select id="cars"></select><div class="actions car-tools"><button type="button" id="rename-start" class="secondary">名前を変更</button><button type="button" id="car-delete" class="danger">車両を削除</button></div><form id="rename" hidden><label for="rename-name">新しい名前</label><input id="rename-name" maxlength="80" required><div class="actions"><button>名前を保存</button><button type="button" id="rename-cancel" class="secondary">取り消す</button></div></form></section>
+<div class="maintenance">
+<section><form id="oil"><div class="heading"><h2><label for="oil-product">オイル交換</label></h2><select id="oil-product" aria-label="オイル名"></select></div><label for="oil-date">交換日</label><input type="date" id="oil-date" min="1900-01-01" required><div class="actions"><button id="oil-record">保存</button><button type="button" id="oil-cancel" class="secondary" hidden>編集を取り消す</button></div></form><p class="latest" id="oil-latest"></p><ul id="oil-history"></ul></section>
+<section><form id="filter"><div class="heading"><h2><label for="filter-product">オイルフィルター交換</label></h2><select id="filter-product" aria-label="製品名・品番"></select></div><label for="filter-date">交換日</label><input type="date" id="filter-date" min="1900-01-01" required><div class="actions"><button id="filter-record">保存</button><button type="button" id="filter-cancel" class="secondary" hidden>編集を取り消す</button></div></form><p class="latest" id="filter-latest"></p><ul id="filter-history"></ul></section>
+</div>
+<section class="documents">
+<h2>車両書類の写真</h2>
+<p class="muted" id="document-help">写真はこの端末の中に保存され、バックアップにも含まれます。</p>
+<form id="document-form">
+<label for="document-type">書類の種類<select id="document-type"></select></label>
+<label for="document-files">写真を選択<input type="file" id="document-files" accept="image/*" multiple required></label>
+<button id="document-save">写真を保存</button>
+</form>
+<p class="muted" id="document-empty" style="margin-top:1rem"></p>
+<ul id="document-list"></ul>
+</section>
+<section class="settings" hidden><h2>交換に使う製品</h2><p class="muted">ここで登録した製品を、車両タブの交換記録で選べます。</p>
+<div><label for="oil-name">オイル名</label><form id="oil-add-product" class="settings-form"><input id="oil-name" maxlength="120" required placeholder="例 0W-30"><button>追加</button></form><ul id="oil-products" aria-label="登録済みのオイル"></ul></div>
+<div><label for="filter-name">オイルフィルター名・品番</label><form id="filter-add-product" class="settings-form"><input id="filter-name" maxlength="120" required placeholder="製品名や品番"><button>追加</button></form><ul id="filter-products" aria-label="登録済みのオイルフィルター"></ul></div>
+</section>
+<section class="backup" hidden><h2>Googleドライブ用バックアップ</h2><p class="muted">バックアップファイルをGoogleドライブに保存しておくと、機種変更や再インストールのときに「ファイルから復元」で戻せます。スマホでは共有メニューからGoogleドライブを選べます。</p><div class="actions"><button id="backup">バックアップを保存</button><a class="action" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Googleドライブを開く</a><button id="restore" class="secondary">ファイルから復元</button></div><input hidden id="file" type="file" accept=".json,application/json,text/plain,application/octet-stream"><p class="muted about" id="usage"></p><p class="muted about">記録と写真はこの端末の中だけに保存され、外部へ送信されません。<a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></p></section>
+<p id="message" role="status"></p></main>
+<dialog id="document-preview" aria-label="書類の写真"><form method="dialog"><button>閉じる</button></form><img id="document-image" alt=""></dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+// 旧版の保存キー（localStorage）。初回起動時にIndexedDBへ自動移行する。
+const key = 'my-garage-v1';
+const dbName = 'my-garage';
+const storeName = 'data';
+const recordKey = 'state';
+const today = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format();
+const validDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= '1900-01-01' && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date;
+const categories = [
+  {id:'oil', title:'オイル交換', datesKey:'dates', productsKey:'oilProducts'},
+  {id:'filter', title:'オイルフィルター交換', datesKey:'filterDates', productsKey:'filterProducts'}
+];
+const validDates = dates => Array.isArray(dates) && dates.every(validDate) && new Set(dates).size === dates.length;
+const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const validProducts = (products, dates) => products === undefined || (
+  products !== null && typeof products === 'object' && !Array.isArray(products) &&
+  Object.entries(products).every(([date, product]) => dates.includes(date) && typeof product === 'string' && product.length <= 120)
+);
+const validCatalog = catalog => catalog === undefined || (
+  catalog !== null && typeof catalog === 'object' && !Array.isArray(catalog) &&
+  Object.entries(catalog).every(([id,names]) => categories.some(category => category.id === id) &&
+    Array.isArray(names) && names.every(name => typeof name === 'string' && !!name.trim() && name.length <= 120) &&
+    new Set(names).size === names.length)
+);
+const documentTypes = new Map([
+  ['registration','車検証'],
+  ['compulsory','自賠責保険'],
+  ['voluntary','任意保険'],
+  ['vehicle','車両保険'],
+  ['other','その他']
+]);
+const maxPhotoLength = 480000;
+const maxBackupBytes = 100000000;
+const validDocuments = photos => photos === undefined || (
+  Array.isArray(photos) && photos.every(photo => photo &&
+    typeof photo.id === 'string' && documentTypes.has(photo.type) &&
+    typeof photo.name === 'string' && !!photo.name.trim() && photo.name.length <= 160 &&
+    typeof photo.image === 'string' && photo.image.length <= maxPhotoLength &&
+    /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.image)) &&
+  new Set(photos.map(photo => photo.id)).size === photos.length
+);
+const valid = data => data?.version === 1 && validCatalog(data.catalog) && Array.isArray(data.cars) && data.cars.every(car => typeof car?.id === 'string' && typeof car.name === 'string' && !!car.name.trim() && car.name.length <= 80 && validDates(car.dates) && validDocuments(car.documents) && (car.filterDates === undefined || validDates(car.filterDates)) && categories.every(({datesKey,productsKey}) => validProducts(car[productsKey],car[datesKey] ?? []))) && new Set(data.cars.map(car => car.id)).size === data.cars.length;
+const say = message => { byId('message').textContent = message; };
+const newId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)+Math.random().toString(36).slice(2);
+
+// ---- 保存処理（IndexedDB。使えない環境ではlocalStorageに保存） ----
+let state = {version:1,cars:[]};
+let db = null;
+let ready = false;
+let writing = false;
+function openDb() {
+  return new Promise((resolve,reject) => {
+    if (!globalThis.indexedDB) { reject(new Error('IndexedDBなし')); return; }
+    const request = indexedDB.open(dbName,1);
+    request.onupgradeneeded = () => request.result.createObjectStore(storeName);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('blocked'));
+  });
+}
+function idbGet() {
+  return new Promise((resolve,reject) => {
+    const request = db.transaction(storeName,'readonly').objectStore(storeName).get(recordKey);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+function idbPut(value) {
+  return new Promise((resolve,reject) => {
+    const transaction = db.transaction(storeName,'readwrite');
+    transaction.objectStore(storeName).put(value,recordKey);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error ?? new Error('abort'));
+  });
+}
+function readLegacy() {
+  const saved = localStorage.getItem(key);
+  if (!saved) return null;
+  const parsed = JSON.parse(saved);
+  if (!valid(parsed)) throw new Error('invalid');
+  return parsed;
+}
+async function load() {
+  try { db = await openDb(); } catch { db = null; }
+  try {
+    if (db) {
+      const stored = await idbGet();
+      if (stored !== undefined) {
+        if (!valid(stored)) throw new Error('invalid');
+        state = stored;
+      } else {
+        // 旧版（localStorage）のデータを移行。旧データは消さずに残す。
+        const legacy = readLegacy();
+        if (legacy) { await idbPut(legacy); state = legacy; }
+      }
+    } else {
+      const legacy = readLegacy();
+      if (legacy) state = legacy;
+    }
+  } catch { say('端末内のデータを読み込めませんでした。'); }
+  ready = true;
+  navigator.storage?.persist?.().catch(() => {});
+}
+async function commit(next) {
+  if (!ready) return false;
+  if (writing) { say('保存中です。少し待ってからもう一度お試しください。'); return false; }
+  writing = true;
+  try {
+    if (db) await idbPut(next);
+    else localStorage.setItem(key,JSON.stringify(next));
+    state = next;
+    return true;
+  } catch (error) {
+    say(error?.name === 'QuotaExceededError' ? '端末の保存容量に空きがありません。' : '端末に保存できませんでした。ブラウザのストレージ設定をご確認ください。');
+    return false;
+  } finally { writing = false; }
+}
+async function updateUsage() {
+  const target = byId('usage');
+  try {
+    const {usage} = await navigator.storage.estimate();
+    target.textContent = 'この端末での使用量　約' + (usage/1048576).toFixed(1) + 'MB';
+  } catch { target.textContent = ''; }
+}
+
+// ---- 画面 ----
+let selected;
+const editing = {};
+let savingPhotos = false;
+byId('document-type').replaceChildren(...Array.from(documentTypes,([value,label]) => new Option(label,value)));
+byId('document-preview').addEventListener('close', () => byId('document-image').removeAttribute('src'));
+const catalogFor = id => state.catalog?.[id] ?? [];
+function renderProducts(id, selectedProduct) {
+  const select = byId(id+'-product');
+  const names = catalogFor(id);
+  const options = names.includes(selectedProduct) || !selectedProduct ? names : [...names,selectedProduct];
+  select.replaceChildren(new Option('選択なし',''), ...options.map(name => new Option(name,name)));
+  select.value = selectedProduct ?? '';
+}
+function renderSettings() {
+  for (const {id} of categories) {
+    byId(id+'-products').replaceChildren(...catalogFor(id).map(name => {
+      const row = document.createElement('li');
+      const label = document.createElement('span');
+      label.className = 'history-detail';
+      label.textContent = name;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'secondary';
+      remove.textContent = '削除';
+      remove.setAttribute('aria-label',name+'を製品リストから削除');
+      remove.onclick = async () => {
+        if (!confirm('「'+name+'」を製品リストから削除しますか？\n過去の交換記録に入っている製品名はそのまま残ります。')) return;
+        const names = catalogFor(id).filter(item => item !== name);
+        if (!await commit({...state,catalog:{...state.catalog,[id]:names}})) return;
+        if (!editing[id] && byId(id+'-product').value === name) byId(id+'-product').value = '';
+        render();
+        say('製品を削除しました。');
+      };
+      row.append(label,remove);
+      return row;
+    }));
+  }
+}
+function showView(settings) {
+  byId('vehicles-view').setAttribute('aria-pressed',String(!settings));
+  byId('settings-view').setAttribute('aria-pressed',String(settings));
+  for (const panel of document.querySelectorAll('main > section, main > .maintenance')) {
+    panel.hidden = panel.matches('.settings, .backup') !== settings;
+  }
+  if (settings) updateUsage();
+  say('');
+}
+byId('vehicles-view').onclick = () => showView(false);
+byId('settings-view').onclick = () => showView(true);
+const active = () => state.cars.find(car => car.id === selected);
+const pretty = date => new Intl.DateTimeFormat('ja-JP',{dateStyle:'long',timeZone:'UTC'}).format(new Date(date));
+function resetForm({id}) {
+  delete editing[id];
+  byId(id+'-date').max = today();
+  byId(id+'-date').value = today();
+  byId(id+'-product').value = '';
+}
+function resetForms() { categories.forEach(resetForm); }
+function renderCategory(category, car) {
+  const {id,title,datesKey,productsKey} = category;
+  const dates = [...(car?.[datesKey] ?? [])].sort().reverse();
+  const products = car?.[productsKey] ?? {};
+  const productFor = date => own(products,date) ? products[date] : '';
+  renderProducts(id,byId(id+'-product').value);
+  byId(id+'-date').max = today();
+  for (const field of ['date','product','record']) byId(id+'-'+field).disabled = !car;
+  byId(id+'-record').textContent = editing[id] ? '変更を保存' : '保存';
+  byId(id+'-cancel').hidden = !editing[id];
+  const latest = dates[0];
+  byId(id+'-latest').textContent = latest ? '最終交換日　' + pretty(latest) : title + 'の記録はまだありません';
+  byId(id+'-history').replaceChildren(...dates.map(date => {
+    const row = document.createElement('li');
+    const details = document.createElement('div');
+    const time = document.createElement('time');
+    time.dateTime = date;
+    time.textContent = pretty(date);
+    details.append(time);
+    const product = productFor(date);
+    if (product) {
+      const name = document.createElement('small');
+      name.className = 'history-detail';
+      name.textContent = product;
+      details.append(name);
+    }
+    const button = document.createElement('button');
+    button.className = 'secondary';
+    button.textContent = '編集';
+    button.setAttribute('aria-label',pretty(date)+'の'+title+'を編集');
+    button.onclick = () => {
+      editing[id] = date;
+      byId(id+'-date').value = date;
+      renderProducts(id,product);
+      renderCategory(category,car);
+      byId(id+'-date').focus();
+    };
+    const remove = document.createElement('button');
+    remove.className = 'secondary';
+    remove.textContent = '削除';
+    remove.setAttribute('aria-label',pretty(date)+'の'+title+'を削除');
+    remove.onclick = async () => {
+      if (!confirm(pretty(date)+'の'+title+'の記録を削除しますか？')) return;
+      const current = active();
+      if (!current) return;
+      const remaining = {...current[productsKey]};
+      delete remaining[date];
+      const updated = {...current,[datesKey]:(current[datesKey] ?? []).filter(day => day !== date),[productsKey]:remaining};
+      const cars = state.cars.map(item => item.id === current.id ? updated : item);
+      if (!await commit({...state,cars})) return;
+      if (editing[id] === date) resetForm(category);
+      render();
+      say(title+'の記録を削除しました。');
+    };
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+    actions.append(button,remove);
+    row.append(details,actions);
+    return row;
+  }));
+}
+function renderDocuments(car) {
+  const photos = car?.documents ?? [];
+  for (const id of ['document-type','document-files','document-save']) byId(id).disabled = !car || savingPhotos;
+  byId('document-empty').textContent = !car ? '先に車両を登録してください。' : photos.length ? '' : '登録した写真はここに表示されます。';
+  byId('document-list').replaceChildren(...photos.map(photo => {
+    const row = document.createElement('li');
+    const description = document.createElement('div');
+    description.className = 'document-label';
+    description.textContent = documentTypes.get(photo.type);
+    const name = document.createElement('small');
+    name.textContent = photo.name;
+    description.append(name);
+    const actions = document.createElement('div');
+    actions.className = 'document-actions';
+    const view = document.createElement('button');
+    view.textContent = '表示';
+    view.onclick = () => {
+      const image = byId('document-image');
+      image.alt = documentTypes.get(photo.type) + 'の写真';
+      image.src = photo.image;
+      byId('document-preview').showModal();
+    };
+    const remove = document.createElement('button');
+    remove.className = 'secondary';
+    remove.textContent = '削除';
+    remove.onclick = async () => {
+      if (!confirm(photo.name + ' を削除しますか？')) return;
+      const cars = state.cars.map(item => item.id === car.id
+        ? {...item,documents:(item.documents ?? []).filter(entry => entry.id !== photo.id)}
+        : item);
+      if (await commit({...state,cars})) { render(); say('写真を削除しました。'); }
+    };
+    actions.append(view,remove);
+    row.append(description,actions);
+    return row;
+  }));
+}
+async function compressDocumentPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const source = new Image();
+    source.src = url;
+    await source.decode();
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d',{alpha:false});
+    for (const size of [2400,1900,1500,1200]) {
+      const scale = Math.min(1,size/Math.max(source.naturalWidth,source.naturalHeight));
+      canvas.width = Math.max(1,Math.round(source.naturalWidth*scale));
+      canvas.height = Math.max(1,Math.round(source.naturalHeight*scale));
+      context.fillStyle = '#fff';
+      context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(source,0,0,canvas.width,canvas.height);
+      const image = canvas.toDataURL('image/jpeg',.82);
+      if (image.length <= maxPhotoLength && image.startsWith('data:image/jpeg;base64,')) return image;
+    }
+    throw new Error('画像サイズ');
+  } finally { URL.revokeObjectURL(url); }
+}
+function render() {
+  const select = byId('cars');
+  select.replaceChildren(...state.cars.map(car => new Option(car.name,car.id)));
+  if (!state.cars.length) select.add(new Option('登録された車はありません',''));
+  select.value = selected ?? '';
+  const car = active();
+  select.disabled = !car;
+  byId('rename-start').disabled = !car;
+  byId('car-delete').disabled = !car || savingPhotos;
+  if (!car) byId('rename').hidden = true;
+  categories.forEach(category => renderCategory(category,car));
+  renderSettings();
+  renderDocuments(car);
+  if (!byId('usage').closest('section').hidden) updateUsage();
+}
+byId('document-form').onsubmit = async event => {
+  event.preventDefault();
+  const car = active();
+  const input = byId('document-files');
+  const files = Array.from(input.files);
+  const type = byId('document-type').value;
+  if (!car || !files.length || !documentTypes.has(type) || savingPhotos) return;
+  savingPhotos = true;
+  renderDocuments(car);
+  try {
+    const photos = [];
+    for (const file of files) {
+      const image = await compressDocumentPhoto(file);
+      photos.push({id:newId(),type,name:file.name.trim().slice(0,160) || '写真',image});
+    }
+    if (!state.cars.some(item => item.id === car.id)) return;
+    const cars = state.cars.map(item => item.id === car.id
+      ? {...item,documents:[...(item.documents ?? []),...photos]}
+      : item);
+    if (await commit({...state,cars})) {
+      input.value = '';
+      say(photos.length+'枚の写真を保存しました。');
+    }
+  } catch {
+    say('写真を読み込めませんでした。JPEGやPNGの写真を選んでください。');
+  } finally {
+    savingPhotos = false;
+    render();
+  }
+};
+byId('add').onsubmit = async event => {
+  event.preventDefault();
+  const name = byId('name').value.trim();
+  if (!name) { say('車の名前を入力してください。'); return; }
+  const car = {id:newId(),name,dates:[]};
+  if (!await commit({...state,cars:[...state.cars,car]})) return;
+  selected = car.id;
+  byId('name').value = '';
+  closeRename();
+  resetForms();
+  render();
+  say('車を登録しました。');
+};
+byId('cars').onchange = event => { selected = event.target.value; closeRename(); byId('document-files').value = ''; resetForms(); render(); say(''); };
+function closeRename() { byId('rename').hidden = true; }
+byId('rename-start').onclick = () => {
+  const car = active();
+  if (!car) return;
+  byId('rename-name').value = car.name;
+  byId('rename').hidden = false;
+  byId('rename-name').focus();
+};
+byId('rename-cancel').onclick = closeRename;
+byId('rename').onsubmit = async event => {
+  event.preventDefault();
+  const car = active();
+  const name = byId('rename-name').value.trim();
+  if (!car) return;
+  if (!name) { say('車の名前を入力してください。'); return; }
+  const cars = state.cars.map(item => item.id === car.id ? {...item,name} : item);
+  if (!await commit({...state,cars})) return;
+  closeRename();
+  render();
+  say('車の名前を変更しました。');
+};
+byId('car-delete').onclick = async () => {
+  const car = active();
+  if (!car || savingPhotos) return;
+  const oil = (car.dates ?? []).length, filter = (car.filterDates ?? []).length, photos = (car.documents ?? []).length;
+  if (!confirm('「'+car.name+'」を削除しますか？\nオイル交換'+oil+'件、オイルフィルター交換'+filter+'件、書類写真'+photos+'枚も一緒に削除され、元に戻せません。\n必要なら先に設定タブでバックアップを保存してください。')) return;
+  const index = state.cars.findIndex(item => item.id === car.id);
+  const cars = state.cars.filter(item => item.id !== car.id);
+  if (!await commit({...state,cars})) return;
+  selected = (cars[index] ?? cars[index-1])?.id;
+  closeRename();
+  byId('document-files').value = '';
+  resetForms();
+  render();
+  say('車両を削除しました。');
+};
+for (const category of categories) {
+  const {id,title,datesKey,productsKey} = category;
+  byId(id+'-add-product').onsubmit = async event => {
+    event.preventDefault();
+    const input = byId(id+'-name');
+    const name = input.value.trim();
+    if (!name || name.length > 120) return;
+    const names = catalogFor(id);
+    if (names.includes(name)) { say('この製品は登録済みです。'); return; }
+    if (!await commit({...state,catalog:{...state.catalog,[id]:[...names,name]}})) return;
+    input.value = '';
+    render();
+    say('製品を追加しました。');
+  };
+  byId(id+'-cancel').onclick = () => { resetForm(category); render(); };
+  byId(id).onsubmit = async event => {
+    event.preventDefault();
+    const car = active();
+    const date = byId(id+'-date').value;
+    if (!car || !validDate(date)) return;
+    if (date > today()) { say('未来の日付は登録できません。'); return; }
+    const previous = editing[id];
+    const dates = car[datesKey] ?? [];
+    if (date !== previous && dates.includes(date)) { say('この交換日は登録済みです。'); return; }
+    const products = {...car[productsKey]};
+    if (previous) delete products[previous];
+    const product = byId(id+'-product').value.trim();
+    if (product) products[date] = product;
+    const updated = {...car,[datesKey]:[...dates.filter(day => day !== previous),date],[productsKey]:products};
+    const cars = state.cars.map(item => item.id === car.id ? updated : item);
+    if (!await commit({...state,cars})) return;
+    resetForm(category);
+    render();
+    say(title+'の記録を保存しました。');
+  };
+}
+byId('backup').onclick = async () => {
+  const filename = 'my-garage-' + today() + '.json';
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({suggestedName:filename,types:[{description:'ガレージのバックアップ',accept:{'application/json':['.json']}}]});
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      say('選択したフォルダにバックアップを保存しました。');
+      return;
+    } catch(error) {
+      if (error.name === 'AbortError') return;
+    }
+  } else {
+    // スマホ：共有メニューからGoogleドライブなどへ直接保存
+    try {
+      const file = new File([blob],filename,{type:'application/json'});
+      if (navigator.canShare?.({files:[file]})) {
+        await navigator.share({files:[file],title:'マイガレージのバックアップ'});
+        say('バックアップを共有しました。保存先にGoogleドライブを選ぶと保存できます。');
+        return;
+      }
+    } catch(error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+  say('ダウンロードしたバックアップをGoogleドライブへアップロードできます。');
+};
+byId('restore').onclick = () => byId('file').click();
+byId('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  let data;
+  try {
+    if (file.size > maxBackupBytes) throw new Error();
+    data = JSON.parse(await file.text());
+    if (!valid(data)) throw new Error();
+  } catch { say('バックアップを読み込めませんでした。このアプリで保存したJSONファイルを選んでください。'); return; }
+  if (savingPhotos) { say('写真の保存が終わってから復元してください。'); return; }
+  const hasData = state.cars.length || categories.some(({id}) => catalogFor(id).length);
+  if (hasData && !confirm('現在のデータ（車両、交換履歴、製品リスト、書類写真）をすべてバックアップの内容で置き換えますか？')) return;
+  if (!await commit(data)) return;
+  selected = state.cars[0]?.id;
+  closeRename();
+  byId('document-files').value = '';
+  resetForms();
+  render();
+  say('バックアップから復元しました。');
+};
+
+// ---- 起動 ----
+resetForms();
+render();
+load().then(() => {
+  selected = state.cars[0]?.id;
+  resetForms();
+  render();
+});
+// PWA：オフラインで使えるようにする（https または localhost で公開したときだけ動作）
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script></html>

@@ -3,8 +3,8 @@
 <meta name="description" content="愛車のオイル・オイルフィルター交換記録と車両書類の写真を端末内で管理するアプリ">
 <meta name="theme-color" content="#152431">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192-v2.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192-v2.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf1f4;color:#18242f;font:16px system-ui,sans-serif}header{background:#152431;color:white;padding:2rem max(5vw,calc((100vw - 900px)/2));border-bottom:5px solid #eb9b4b}h1,h2,p{margin:0 0 .65rem}h1{font-size:2.2rem}header p{color:#dce6ee;margin:0}main{max-width:940px;margin:auto;padding:1.25rem;display:grid;gap:1rem;grid-template-columns:1fr 1.45fr}section{background:#fff;border:1px solid #dce3e8;border-radius:16px;padding:1.25rem;min-width:0}section:last-of-type{grid-column:1/-1}.maintenance{display:grid;gap:1rem;min-width:0}.maintenance h2{overflow-wrap:anywhere}.maintenance .heading{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.75rem;align-items:center}.heading label{margin:0}.heading input{margin:0}.history-detail{display:block;overflow-wrap:anywhere}li button{flex-shrink:0}h2{font-size:1.2rem}label{display:block;margin-top:1rem;font-weight:600}input,select,button,a.action{font:inherit;min-height:44px;border-radius:8px}input,select{width:100%;padding:.55rem;border:1px solid #8797a5;margin:.35rem 0 .65rem;background:white}button,a.action{background:#213b50;color:white;border:0;padding:.65rem .9rem;cursor:pointer}button:disabled{opacity:.45;cursor:default}.secondary,a.action{background:#eaf0f5;color:#213b50}a.action{display:inline-flex;align-items:center;text-decoration:none}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.latest{margin:1.15rem 0 .5rem;padding:.8rem;border-radius:10px;background:#fdf1e4}ul{padding:0;margin:0;list-style:none}li{display:flex;align-items:center;justify-content:space-between;padding:.45rem 0;border-top:1px solid #e3e9ee;gap:.5rem}.muted,small{color:#4f6070}#message{grid-column:1/-1;margin:0;color:#23465b}#message:empty{display:none}[hidden]{display:none!important}@media(max-width:650px){main{grid-template-columns:1fr}header{padding:1.4rem}}
 .view-nav,.settings,.backup{grid-column:1/-1}.view-nav{display:flex;gap:.5rem}.view-nav button[aria-pressed="false"]{background:#fff;color:#213b50}.settings-form{display:flex;gap:.5rem;align-items:center}.settings-form input{margin:.35rem 0}.settings-form button{flex-shrink:0}.settings>div+div{margin-top:1rem}.heading select{margin:0}
@@ -565,7 +565,7 @@ function renderReminderSettings() {
   test.hidden = permission !== 'granted';
 }
 async function showSystemNotification(title, body, tag) {
-  const options = {body,tag,icon:'icons/icon-192.png',badge:'icons/icon-192.png'};
+  const options = {body,tag,icon:'icons/icon-192-v2.png',badge:'icons/icon-192-v2.png'};
   const registration = await navigator.serviceWorker?.getRegistration?.().catch(() => null);
   if (registration) await registration.showNotification(title,options);
   else new Notification(title,options);

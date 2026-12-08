@@ -1,14 +1,14 @@
 // マイガレージ Service Worker
 // アプリを更新して公開するときは、CACHE の番号を1つ上げてください。
-const CACHE = 'my-garage-shell-4';
+const CACHE = 'my-garage-shell-5';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './privacy.html',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-192-v2.png',
+  './icons/icon-512-v2.png',
+  './icons/icon-maskable-512-v2.png'
 ];
 
 self.addEventListener('install', event => {
@@ -111,8 +111,8 @@ async function checkInspectionReminders() {
       await self.registration.showNotification('車検のお知らせ', {
         body: car.name + '　' + when + '（' + prettyDate(expiry) + '）',
         tag: 'inspection-' + car.id,
-        icon: 'icons/icon-192.png',
-        badge: 'icons/icon-192.png'
+        icon: 'icons/icon-192-v2.png',
+        badge: 'icons/icon-192-v2.png'
       });
       log[car.id] = mark;
       changed = true;

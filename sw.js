@@ -1,6 +1,6 @@
 // マイガレージ Service Worker
 // アプリを更新して公開するときは、CACHE の番号を1つ上げてください。
-const CACHE = 'my-garage-shell-6';
+const CACHE = 'my-garage-shell-7';
 const SHELL = [
   './',
   './index.html',
@@ -63,7 +63,8 @@ self.addEventListener('fetch', event => {
   );
 });
 
-// ---- 車検のお知らせ（ホーム画面に追加したアプリで、閉じている間も定期的に確認） ----
+// ---- お知らせ（ホーム画面に追加したアプリで、閉じている間も定期的に確認） ----
+// アプリ側が保存した「お知らせの予定（schedule）」を見て、期日を迎えたものを通知する。
 const tokyoToday = () => new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tokyo'}).format();
 const prettyDate = date => new Intl.DateTimeFormat('ja-JP', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(date));
 
@@ -90,31 +91,33 @@ function storePut(db, key, value) {
     transaction.onerror = () => reject(transaction.error);
   });
 }
-async function checkInspectionReminders() {
+function relation(label, date, today) {
+  const days = Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
+  if (days < 0) return label + 'を' + (-days) + '日過ぎています（' + prettyDate(date) + '）';
+  if (days === 0) return '今日が' + label + 'です';
+  return label + 'まであと' + days + '日（' + prettyDate(date) + '）';
+}
+async function checkScheduledReminders() {
   if (self.Notification?.permission !== 'granted') return;
   const db = await openStore();
   try {
-    const state = await storeGet(db, 'state');
-    if (!state || !Array.isArray(state.cars)) return;
-    const limit = state.settings?.reminderDays ?? 60;
-    const log = (await storeGet(db, 'reminders')) ?? {};
+    const schedule = await storeGet(db, 'schedule');
+    if (!Array.isArray(schedule)) return;
+    const stored = await storeGet(db, 'reminders');
+    const log = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
     const today = tokyoToday();
     let changed = false;
-    for (const car of state.cars) {
-      const expiry = car?.inspection?.expiry;
-      if (typeof expiry !== 'string') continue;
-      const days = Math.round((Date.parse(expiry) - Date.parse(today)) / 86400000);
-      if (!(days <= limit)) continue;
-      const mark = expiry + '|' + (days < 0 ? 'over' : 'soon') + '|' + limit;
-      if (log[car.id] === mark) continue;
-      const when = days < 0 ? '満了日を' + (-days) + '日過ぎています' : days === 0 ? '今日が車検満了日です' : '車検満了まであと' + days + '日';
-      await self.registration.showNotification('車検のお知らせ', {
-        body: car.name + '　' + when + '（' + prettyDate(expiry) + '）',
-        tag: 'inspection-' + car.id,
+    for (const entry of schedule) {
+      if (!entry || typeof entry.key !== 'string' || log[entry.key]) continue;
+      if (!(entry.from <= today) || (entry.until && today > entry.until)) continue;
+      const body = entry.text || relation(entry.label, entry.target, today);
+      await self.registration.showNotification(entry.title || 'マイガレージ', {
+        body,
+        tag: entry.key.split('|').slice(0, 3).join('|'),
         icon: 'icons/icon-192-v2.png',
         badge: 'icons/icon-192-v2.png'
       });
-      log[car.id] = mark;
+      log[entry.key] = today;
       changed = true;
     }
     if (changed) await storePut(db, 'reminders', log);
@@ -124,7 +127,7 @@ async function checkInspectionReminders() {
 }
 
 self.addEventListener('periodicsync', event => {
-  if (event.tag === 'inspection-reminder') event.waitUntil(checkInspectionReminders().catch(() => {}));
+  if (event.tag === 'inspection-reminder') event.waitUntil(checkScheduledReminders().catch(() => {}));
 });
 
 self.addEventListener('notificationclick', event => {

@@ -40,7 +40,7 @@ li>div:first-child{min-width:0}
 .note a{color:#1f3a2d}
 [hidden]{display:none!important}
 /* 画面切り替え */
-.view-nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;padding:.75rem 0 .6rem;background:linear-gradient(#e7e1d5f2 75%,#e7e1d500)}
+.view-nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;padding:.75rem 0 .6rem;background:linear-gradient(#e7e1d5f2 75%,#e7e1d500)}
 .view-nav button{padding:.55rem .3rem;font-size:.95rem;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .view-nav button[aria-pressed="false"]{background:#fff;color:#1f3a2d}
 /* お知らせ */
@@ -128,6 +128,49 @@ label.check{display:flex;align-items:center;gap:.5rem;min-height:44px;margin:.35
 .reminder-form{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .reminder-form input{width:6.5rem;margin:.35rem 0}
 .notify-state{margin:.75rem 0 .5rem}
+/* 愛車 */
+.spec-row{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr) auto;align-items:center;gap:.6rem}
+.spec-row input{margin:0}
+.spec-name{overflow-wrap:anywhere;font-size:.95rem}
+.book-options{display:flex;flex-wrap:wrap;gap:0 1.25rem}
+/* 緊急 */
+.emergency{border:2px solid #e3a3a3}
+.emergency h2{color:#8f1d1d}
+.calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:.5rem 0 1rem}
+.call{display:block;padding:.75rem .9rem;border-radius:12px;background:#a32020;color:#fff;text-decoration:none;min-height:64px}
+.call b{display:block;font-size:1.1rem}
+.call small{color:#fde3e3;display:block;font-size:.85rem}
+.checklist{margin:.25rem 0 1rem;padding-left:1.4rem}
+.checklist li{display:list-item;border:0;padding:.2rem 0}
+/* グラフ */
+.chart{margin:0 0 1.5rem}
+.chart figcaption{font-weight:700;margin-bottom:.4rem}
+.chart-plot{position:relative;max-width:640px}
+.chart-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart-svg .axis{font-size:11px;fill:#4f6070}
+.chart-svg .value-label{font-size:12px;font-weight:700;fill:#18242f}
+.chart-tip{position:absolute;transform:translate(-50%,-100%);background:#1b3328;color:#fff;padding:.3rem .6rem;border-radius:8px;font-size:.85rem;white-space:nowrap;pointer-events:none}
+.chart-table summary{font-size:.9rem;font-weight:400}
+.chart-table table,#print-area table{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:.4rem}
+.chart-table th,.chart-table td{border-bottom:1px solid #e3e9ee;padding:.3rem .4rem;text-align:left}
+.chart-empty{margin:0;padding:1rem;border-radius:10px;background:#f3f6f2}
+/* 整備記録簿（印刷用） */
+#print-area{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#000;font-size:10.5pt}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block}
+  #print-area h1{font-family:GarageTitle,serif;font-size:20pt;letter-spacing:.2em;text-align:center;margin:0 0 4pt;color:#000}
+  #print-area h2{font-size:12pt;margin:14pt 0 4pt;border-left:4pt solid #1b3328;padding-left:6pt}
+  .print-meta{text-align:center;font-size:9pt;color:#444}
+  .print-facts{display:grid;grid-template-columns:max-content 1fr;gap:2pt 12pt;margin:10pt 0;padding:8pt;border:1px solid #999}
+  .print-facts dt{color:#444}.print-facts dd{margin:0}
+  #print-area th,#print-area td{border:1px solid #888;padding:3pt 5pt;text-align:left;vertical-align:top;font-size:9.5pt;white-space:pre-wrap}
+  #print-area th{background:#eef2ec}
+  #print-area tr{break-inside:avoid}
+}
+@media(max-width:650px){.spec-row{grid-template-columns:1fr auto;gap:.2rem .5rem}.spec-row input{grid-column:1/-1;grid-row:2}.spec-row button{grid-column:2;grid-row:1}}
 /* お知らせ表示（トースト） */
 #message{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);z-index:20;max-width:min(92vw,560px);margin:0;padding:.75rem 1.1rem;border-radius:12px;background:#1b3328;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #message:empty{display:none}
@@ -139,23 +182,24 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
   main{padding:0 .85rem 5rem}
   section{padding:1.1rem}.car-photo{margin:-1.1rem -1.1rem 1rem;height:160px}
   .car-top{grid-template-columns:1fr}
-  .view-nav button{font-size:.85rem}
+  .view-nav button{font-size:.78rem;padding:.55rem .1rem}
   .documents form{grid-template-columns:1fr}.documents form button{justify-self:start}
   .spec{grid-template-columns:1fr;gap:0}.spec dd{margin-bottom:.45rem}
   .interval{grid-template-columns:1fr 1fr}.interval button{grid-column:1/-1;justify-self:start}
 }
 </style>
-<header><img class="brand-icon" src="icons/icon-192-v2.png" alt=""><div><p class="brand-en">MAINTENANCE LOG</p><h1>マイガレージ</h1><p class="sub">整備・燃費・車検・書類をまとめて記録</p></div></header>
+<header><img class="brand-icon" src="icons/icon-192-v2.png" alt=""><div><p class="brand-en">MAINTENANCE LOG</p><h1>マイガレージ</h1><p class="sub">整備・燃費・カスタム・書類をまとめて記録</p></div></header>
 <main>
 <nav class="view-nav" aria-label="画面切り替え">
 <button type="button" data-view="maint" aria-pressed="true">整備</button>
 <button type="button" data-view="fuel" aria-pressed="false">給油・費用</button>
-<button type="button" data-view="papers" aria-pressed="false">車検・書類</button>
+<button type="button" data-view="mycar" aria-pressed="false">愛車</button>
+<button type="button" data-view="papers" aria-pressed="false">書類・緊急</button>
 <button type="button" data-view="settings" aria-pressed="false">設定</button>
 </nav>
 <div class="alerts" id="alerts" role="status" hidden></div>
 
-<section class="car" data-panel="maint fuel papers">
+<section class="car" data-panel="maint fuel mycar papers">
 <div class="car-photo" id="car-photo-box" hidden><img id="car-photo" alt="愛車の写真"></div>
 <div class="car-top">
 <div><label for="cars">表示する車</label><select id="cars"></select></div>
@@ -187,12 +231,92 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <ul id="fuel-list"></ul>
 </section>
 
+<section class="charts-section" data-panel="fuel" hidden>
+<h2>グラフ</h2>
+<div id="charts"></div>
+<p class="note">グラフに触れると、その時点の数値が表示されます。「表で見る」で一覧も確認できます。</p>
+</section>
+
 <section class="costs" data-panel="fuel" hidden>
 <h2>費用のまとめ</h2>
 <label for="cost-year">集計する年</label><select id="cost-year"></select>
 <p class="cost-total" id="cost-total"></p>
 <ul class="cost-rows" id="cost-rows"></ul>
 <p class="note" id="cost-all"></p>
+</section>
+
+<section class="specs" data-panel="mycar" hidden>
+<h2>スペックメモ</h2>
+<p class="muted">タイヤサイズや空気圧、オイル量、バッテリーやワイパーの型番などを残しておくと、カー用品店で迷いません。欄に入力すると自動で保存されます。</p>
+<div class="actions"><button type="button" id="spec-template" class="secondary">よく使う項目をまとめて追加</button></div>
+<ul id="spec-list" style="margin-top:.75rem"></ul>
+<p class="muted" id="spec-empty">まだ項目がありません。</p>
+<form id="spec-form" class="grid-form">
+<label>項目名<input id="spec-label" list="spec-presets" maxlength="40" required placeholder="例 タイヤサイズ"></label>
+<label>内容<input id="spec-value" maxlength="200" placeholder="例 225/45R18"></label>
+<button>項目を追加</button>
+</form>
+<datalist id="spec-presets"></datalist>
+</section>
+
+<section class="parts" data-panel="mycar" hidden>
+<h2>カスタム・パーツの記録</h2>
+<p class="muted">取り付けたパーツや、いじった内容を写真つきで残せます。</p>
+<form id="part-form">
+<div class="pair"><label>取付日<input type="date" id="part-date" min="1900-01-01" required></label><label>パーツ名<input id="part-name" maxlength="80" required placeholder="例 車高調"></label></div>
+<div class="pair"><label>品番<input id="part-no" maxlength="80" placeholder="メーカー品番など"></label><label>購入先<input id="part-shop" maxlength="80" placeholder="例 〇〇オート"></label></div>
+<div class="pair"><label>価格（円）<input type="number" id="part-price" min="0" max="99999999" step="1" inputmode="numeric" placeholder="例 120000"></label><label>写真（4枚まで）<input type="file" id="part-files" accept="image/*" multiple></label></div>
+<div class="thumbs" id="part-thumbs"></div>
+<label>メモ<textarea id="part-memo" maxlength="1000" rows="3" placeholder="取付の手順、セッティング、感想など"></textarea></label>
+<div class="actions"><button id="part-save">記録する</button><button type="button" id="part-cancel" class="secondary" hidden>編集を取り消す</button></div>
+</form>
+<p class="note" id="part-total"></p>
+<ul id="part-list"></ul>
+</section>
+
+<section class="book" data-panel="mycar" hidden>
+<h2>整備記録簿（PDF）</h2>
+<p class="muted">整備やカスタムの記録を、1枚の書類にまとめます。売却や下取りのときに見せると、きちんと整備してきたことが伝わります。印刷画面で「PDFに保存」を選ぶとPDFになります。</p>
+<p class="note" id="book-count"></p>
+<div class="book-options">
+<label class="check"><input type="checkbox" id="book-memo" checked>メモを入れる</label>
+<label class="check"><input type="checkbox" id="book-parts" checked>カスタムの記録を入れる</label>
+<label class="check"><input type="checkbox" id="book-cost">費用を入れる</label>
+</div>
+<div class="actions"><button type="button" id="book-make">整備記録簿を作成</button></div>
+</section>
+
+<section class="emergency" data-panel="papers" hidden>
+<h2>事故・故障のとき</h2>
+<div class="calls" id="em-calls"></div>
+<p class="note" id="em-hint">保険会社やロードサービスの電話番号を登録すると、ここからすぐ電話できます。</p>
+<dl class="spec" id="em-info" hidden></dl>
+<details id="em-edit" style="margin-top:.75rem"><summary>保険会社・ロードサービスを登録・変更</summary>
+<form id="em-form">
+<div class="pair"><label>保険会社<input id="em-insurer" maxlength="100" placeholder="例 〇〇損保"></label><label>事故受付の電話番号<input type="tel" id="em-insurer-phone" maxlength="30" placeholder="例 0120-000-000"></label></div>
+<label>証券番号<input id="em-policy" maxlength="100"></label>
+<div class="pair"><label>ロードサービス<input id="em-road" maxlength="100" placeholder="例 保険付帯のロードサービス"></label><label>ロードサービスの電話番号<input type="tel" id="em-road-phone" maxlength="30"></label></div>
+<label>メモ<textarea id="em-memo" maxlength="1000" rows="2" placeholder="担当代理店、契約者名など"></textarea></label>
+<div class="actions"><button>保存</button></div>
+</form></details>
+<h3 style="margin-top:1.25rem">事故のときにやること</h3>
+<ol class="checklist">
+<li>けが人がいれば救護し、必要なら119番</li>
+<li>ハザードランプや三角表示板で、後続車からの二次事故を防ぐ</li>
+<li>警察に連絡する（110番）。保険の請求に必要な事故証明のためにも必ず</li>
+<li>相手の氏名・住所・連絡先・ナンバー・保険会社を確認する</li>
+<li>現場の様子と車の傷を写真に撮る</li>
+<li>保険会社に連絡する</li>
+<li>その場で示談の約束はしない</li>
+</ol>
+<h3>事故・トラブルの記録</h3>
+<form id="inc-form">
+<div class="pair"><label>日付<input type="date" id="inc-date" min="1900-01-01" required></label><label>写真（8枚まで）<input type="file" id="inc-files" accept="image/*" multiple></label></div>
+<label>メモ<textarea id="inc-memo" maxlength="2000" rows="3" placeholder="相手の情報、場所、状況など"></textarea></label>
+<div class="actions"><button id="inc-save">記録する</button></div>
+</form>
+<ul id="inc-list"></ul>
+<p class="note">保険証券や車検証の写真は、このページ下の「車両書類の写真」から見られます。この画面の情報はすべて端末の中に保存され、オフラインでも表示できます。</p>
 </section>
 
 <section class="inspection" data-panel="papers" hidden>
@@ -262,6 +386,7 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 </section>
 </main>
 <p id="message" role="status"></p>
+<div id="print-area"></div>
 <dialog id="document-preview" aria-label="写真"><form method="dialog"><button>閉じる</button></form><img id="document-image" alt=""></dialog>
 <script>
 'use strict';
@@ -276,7 +401,7 @@ function el(tag, props = {}, ...children) {
     else if (name in node && name !== 'list' && !name.includes('-')) node[name] = value;
     else node.setAttribute(name, value === true ? '' : value);
   }
-  node.append(...children.flat().filter(child => child !== null && child !== undefined && child !== false));
+  node.append(...children.flat(Infinity).filter(child => child !== null && child !== undefined && child !== false));
   return node;
 }
 // 旧版の保存キー（localStorage）。初回起動時にIndexedDBへ自動移行する。
@@ -381,6 +506,21 @@ const validDeadlines = list => list === undefined || (
     intIn(entry.days,1,365) && typeof entry.yearly === 'boolean') &&
   new Set(list.map(entry => entry.id)).size === list.length
 );
+const optText = (value, max) => value === undefined || (typeof value === 'string' && value.length <= max);
+const uniqueIds = list => new Set(list.map(entry => entry.id)).size === list.length;
+const validPhotoList = (photos, max) => photos === undefined || (Array.isArray(photos) && photos.length <= max &&
+  photos.every(photo => isObject(photo) && typeof photo.id === 'string' && validJpeg(photo.image)) && uniqueIds(photos));
+const validSpecs = specs => specs === undefined || (Array.isArray(specs) && specs.length <= 100 && specs.every(spec => isObject(spec) &&
+  typeof spec.id === 'string' && typeof spec.label === 'string' && !!spec.label.trim() && spec.label.length <= 40 && typeof spec.value === 'string' && spec.value.length <= 200) && uniqueIds(specs));
+const emergencyKeys = ['insurer','insurerPhone','policyNo','roadName','roadPhone','memo'];
+const validEmergency = info => info === undefined || (isObject(info) && Object.keys(info).every(name => emergencyKeys.includes(name)) &&
+  emergencyKeys.every(name => optText(info[name], name === 'memo' ? 1000 : 100)));
+const validIncidents = list => list === undefined || (Array.isArray(list) && list.length <= 200 && list.every(entry => isObject(entry) &&
+  typeof entry.id === 'string' && validDate(entry.date) && optText(entry.memo,2000) && validPhotoList(entry.photos,8)) && uniqueIds(list));
+const validParts = list => list === undefined || (Array.isArray(list) && list.length <= 500 && list.every(part => isObject(part) &&
+  typeof part.id === 'string' && validDate(part.date) && typeof part.name === 'string' && !!part.name.trim() && part.name.length <= 80 &&
+  optText(part.partNo,80) && optText(part.shop,80) && (part.price === undefined || intIn(part.price,0,99999999)) && optText(part.memo,1000) &&
+  validPhotoList(part.photos,maxRecordPhotos)) && uniqueIds(list));
 const validOdometer = odometer => odometer === undefined || (isObject(odometer) && intIn(odometer.km,0,9999999) && validDate(odometer.date));
 const validSettings = settings => settings === undefined || (isObject(settings) &&
   (settings.reminderDays === undefined || intIn(settings.reminderDays,1,365)) && (settings.lastBackup === undefined || validDate(settings.lastBackup)));
@@ -390,6 +530,7 @@ function validCar(car, ids, customIds) {
     builtinItems.every(({datesKey,productsKey}) => validProducts(car[productsKey],car[datesKey] ?? [])) &&
     validDocuments(car.documents) && validInspection(car.inspection) && validLogs(car.logs,customIds) &&
     validDetails(car.details,car,ids) && validFuel(car.fuel) && validDeadlines(car.deadlines) && validOdometer(car.odometer) &&
+    validSpecs(car.specs) && validEmergency(car.emergency) && validIncidents(car.incidents) && validParts(car.parts) &&
     (car.photo === undefined || validJpeg(car.photo));
 }
 function valid(data) {
@@ -586,6 +727,7 @@ function costEntries(car) {
     if (Number.isInteger(cost)) entries.push({date, label:item.name, cost, kind:'maint'});
   }
   for (const entry of car?.fuel ?? []) if (Number.isInteger(entry.cost)) entries.push({date:entry.date, label:'給油', cost:entry.cost, kind:'fuel'});
+  for (const part of car?.parts ?? []) if (Number.isInteger(part.price)) entries.push({date:part.date, label:'カスタム・パーツ', cost:part.price, kind:'parts'});
   return entries;
 }
 
@@ -842,7 +984,7 @@ byId('car-delete').onclick = async () => {
   if (!car || savingPhotos) return;
   const records = allItems().reduce((sum,item) => sum + itemDates(car,item.id).length,0);
   const photos = (car.documents ?? []).length;
-  if (!confirm('「'+car.name+'」を削除しますか？\n整備記録'+records+'件、給油記録'+(car.fuel ?? []).length+'件、書類写真'+photos+'枚も一緒に削除され、元に戻せません。\n必要なら先に設定タブでバックアップを保存してください。')) return;
+  if (!confirm('「'+car.name+'」を削除しますか？\n整備記録'+records+'件、給油記録'+(car.fuel ?? []).length+'件、カスタム記録'+(car.parts ?? []).length+'件、書類写真'+photos+'枚も一緒に削除され、元に戻せません。\n必要なら先に設定タブでバックアップを保存してください。')) return;
   const index = state.cars.findIndex(item => item.id === car.id);
   const cars = state.cars.filter(item => item.id !== car.id);
   if (!await commit({...state,cars})) return;
@@ -928,6 +1070,9 @@ function resetCard(card) {
 function resetForms() {
   for (const card of itemCards.values()) resetCard(card);
   resetFuelForm();
+  resetPartForm();
+  byId('inc-date').value = today();
+  byId('em-edit').open = false;
 }
 function renderProductOptions(select, id, value) {
   const names = state.catalog?.[id] ?? [];
@@ -1608,10 +1753,431 @@ byId('file').onchange = async event => {
   } catch { say('バックアップを読み込めませんでした。このアプリで保存したJSONファイルを選んでください。'); return; }
   if (savingPhotos) { say('写真の保存が終わってから復元してください。'); return; }
   const hasData = state.cars.length || Object.values(state.catalog ?? {}).some(names => names.length) || (state.items ?? []).length;
-  if (hasData && !confirm('現在のデータ（車両、整備・給油の記録、期限、製品リスト、写真など）をすべてバックアップの内容で置き換えますか？')) return;
+  if (hasData && !confirm('現在のデータ（車両、整備・給油・カスタムの記録、スペックメモ、緊急連絡先、期限、製品リスト、写真など）をすべてバックアップの内容で置き換えますか？')) return;
   if (!await commit(data)) return;
   selectCar(state.cars[0]?.id);
   say('バックアップから復元しました。');
+};
+
+
+// ---- 写真つき入力の共通部品（カスタム・事故記録） ----
+async function compressFiles(files, max, kept = []) {
+  if (kept.length + files.length > max) throw new Error('count');
+  const photos = [...kept];
+  for (const file of files) photos.push({id:newId(),image:await compressPhoto(file,[1600,1300,1100,900])});
+  return photos;
+}
+const photoThumbs = (photos, label) => photos?.length ? el('span',{class:'thumbs'},photos.map((photo,index) =>
+  el('button',{type:'button',class:'thumb','aria-label':label+'の写真'+(index+1)+'を表示',onclick:() => preview(photo.image,label+'の写真')},el('img',{src:photo.image,alt:''})))) : null;
+const chips = list => list.length ? el('span',{class:'chips'},list.map(text => el('span',{class:'chip',text}))) : null;
+
+// ---- 愛車のスペックメモ ----
+const specPresets = ['タイヤサイズ','タイヤ空気圧（前）','タイヤ空気圧（後）','エンジンオイル量','オイル粘度','オイルフィルター品番','バッテリー型番','ワイパー（運転席）','ワイパー（助手席）','ワイパー（リア）','ヘッドライトの電球','燃料の種類','ホイールナットの締め付けトルク'];
+byId('spec-presets').replaceChildren(...specPresets.map(label => el('option',{value:label})));
+const specRows = new Map();
+let specCarId = null;
+async function saveSpecs(car, specs, message) {
+  if (!await commit(updateCar(car,{specs}))) return false;
+  render();
+  if (message) say(message);
+  return true;
+}
+function renderSpecs(car) {
+  for (const id of ['spec-label','spec-value','spec-template']) byId(id).disabled = !car;
+  byId('spec-form').querySelector('button').disabled = !car;
+  const list = byId('spec-list');
+  if (specCarId !== car?.id) { list.replaceChildren(); specRows.clear(); specCarId = car?.id ?? null; }
+  const specs = car?.specs ?? [];
+  for (const [id,row] of specRows) if (!specs.some(spec => spec.id === id)) { row.node.remove(); specRows.delete(id); }
+  specs.forEach((spec,index) => {
+    let row = specRows.get(spec.id);
+    if (!row) {
+      const input = el('input',{maxlength:'200','aria-label':spec.label,placeholder:'未入力'});
+      input.onchange = async () => {
+        const current = active();
+        if (!current) return;
+        const value = input.value.trim().slice(0,200);
+        await saveSpecs(current,(current.specs ?? []).map(item => item.id === spec.id ? {...item,value} : item),'「'+spec.label+'」を保存しました。');
+      };
+      const label = el('b',{class:'spec-name'});
+      const remove = el('button',{type:'button',class:'secondary small-btn',text:'削除','aria-label':spec.label+'を削除',onclick:async () => {
+        const current = active();
+        if (!current || !confirm('「'+label.textContent+'」を削除しますか？')) return;
+        await saveSpecs(current,(current.specs ?? []).filter(item => item.id !== spec.id),'削除しました。');
+      }});
+      row = {node:el('li',{class:'spec-row'},label,input,remove), input, label};
+      specRows.set(spec.id,row);
+    }
+    row.label.textContent = spec.label;
+    if (document.activeElement !== row.input) row.input.value = spec.value;
+    if (list.children[index] !== row.node) list.insertBefore(row.node,list.children[index] ?? null);
+  });
+  byId('spec-empty').hidden = !car || specs.length > 0;
+}
+byId('spec-form').onsubmit = async event => {
+  event.preventDefault();
+  const car = active();
+  const label = byId('spec-label').value.trim().slice(0,40);
+  const value = byId('spec-value').value.trim().slice(0,200);
+  if (!car || !label) return;
+  if ((car.specs ?? []).length >= 100) { say('スペックメモは100項目までです。'); return; }
+  if ((car.specs ?? []).some(spec => spec.label === label)) { say('「'+label+'」はすでにあります。一覧の欄に入力してください。'); return; }
+  if (await saveSpecs(car,[...(car.specs ?? []),{id:newId(),label,value}],'「'+label+'」を追加しました。')) byId('spec-label').value = byId('spec-value').value = '';
+};
+byId('spec-template').onclick = async () => {
+  const car = active();
+  if (!car) return;
+  const existing = new Set((car.specs ?? []).map(spec => spec.label));
+  const added = specPresets.filter(label => !existing.has(label)).map(label => ({id:newId(),label,value:''}));
+  if (!added.length) { say('よく使う項目はすべて追加済みです。'); return; }
+  await saveSpecs(car,[...(car.specs ?? []),...added],added.length+'項目を追加しました。空欄に入力すると自動で保存されます。');
+};
+
+// ---- カスタム・パーツの記録 ----
+let editingPart = null;
+let partKept = [];
+function resetPartForm() {
+  editingPart = null;
+  partKept = [];
+  byId('part-date').max = today();
+  byId('part-date').value = today();
+  for (const id of ['part-name','part-no','part-shop','part-price','part-memo','part-files']) byId(id).value = '';
+}
+function renderParts(car) {
+  const ids = ['part-date','part-name','part-no','part-shop','part-price','part-memo','part-files','part-save'];
+  for (const id of ids) byId(id).disabled = !car;
+  byId('part-save').textContent = editingPart ? '変更を保存' : '記録する';
+  byId('part-cancel').hidden = !editingPart;
+  byId('part-thumbs').replaceChildren(...partKept.map(photo => el('span',{class:'thumb'},el('img',{src:photo.image,alt:'パーツの写真'}),
+    el('button',{type:'button',class:'thumb-remove',text:'×','aria-label':'この写真を外す',onclick:() => { partKept = partKept.filter(entry => entry.id !== photo.id); renderParts(active()); }}))));
+  const parts = [...(car?.parts ?? [])].sort((a,b) => b.date.localeCompare(a.date));
+  const total = parts.reduce((sum,part) => sum + (part.price ?? 0),0);
+  byId('part-total').textContent = parts.length ? 'これまでのカスタム　' + parts.length + '件・合計 ' + yen(total) : '';
+  byId('part-list').replaceChildren(...parts.map(part => el('li',{},
+    el('div',{},el('b',{text:part.name}),el('time',{class:'history-detail',dateTime:part.date,text:pretty(part.date)}),
+      chips([part.partNo && '品番 '+part.partNo, part.shop && part.shop, Number.isInteger(part.price) && yen(part.price)].filter(Boolean)),
+      part.memo ? el('span',{class:'memo',text:part.memo}) : null, photoThumbs(part.photos,part.name)),
+    el('div',{class:'row-actions'},
+      el('button',{class:'secondary small-btn',text:'編集','aria-label':part.name+'を編集',onclick:() => {
+        editingPart = part.id;
+        partKept = [...(part.photos ?? [])];
+        byId('part-date').value = part.date;
+        byId('part-name').value = part.name;
+        byId('part-no').value = part.partNo ?? '';
+        byId('part-shop').value = part.shop ?? '';
+        byId('part-price').value = part.price ?? '';
+        byId('part-memo').value = part.memo ?? '';
+        byId('part-files').value = '';
+        renderParts(active());
+        byId('part-form').scrollIntoView({behavior:'smooth',block:'start'});
+      }}),
+      el('button',{class:'secondary small-btn',text:'削除','aria-label':part.name+'を削除',onclick:async () => {
+        if (!confirm('「'+part.name+'」の記録を削除しますか？')) return;
+        const current = active();
+        if (!current || !await commit(updateCar(current,{parts:(current.parts ?? []).filter(item => item.id !== part.id)}))) return;
+        if (editingPart === part.id) resetPartForm();
+        render();
+        say('削除しました。');
+      }})))));
+}
+byId('part-cancel').onclick = () => { resetPartForm(); render(); };
+byId('part-form').onsubmit = async event => {
+  event.preventDefault();
+  const car = active();
+  const date = byId('part-date').value;
+  const name = byId('part-name').value.trim().slice(0,80);
+  if (!car || !validDate(date) || !name) return;
+  if (date > today()) { say('未来の日付は登録できません。'); return; }
+  const price = parseInteger(byId('part-price'),0,99999999);
+  if (price === false) { say('価格は0以上の整数（円）で入力してください。'); return; }
+  byId('part-save').disabled = true;
+  let photos;
+  try { photos = await compressFiles(Array.from(byId('part-files').files),maxRecordPhotos,partKept); }
+  catch (error) {
+    say(error.message === 'count' ? '写真は'+maxRecordPhotos+'枚までです。' : '写真を読み込めませんでした。JPEGやPNGの写真を選んでください。');
+    byId('part-save').disabled = false;
+    return;
+  }
+  const part = {id:editingPart ?? newId(),date,name};
+  const text = (id, field, max) => { const value = byId(id).value.trim().slice(0,max); if (value) part[field] = value; };
+  text('part-no','partNo',80); text('part-shop','shop',80); text('part-memo','memo',1000);
+  if (price !== null) part.price = price;
+  if (photos.length) part.photos = photos;
+  const current = state.cars.find(item => item.id === car.id);
+  const list = current?.parts ?? [];
+  const parts = editingPart ? list.map(item => item.id === editingPart ? part : item) : [...list,part];
+  const saved = current && await commit(updateCar(current,{parts}));
+  byId('part-save').disabled = false;
+  if (!saved) return;
+  resetPartForm();
+  render();
+  say('「'+name+'」を記録しました。');
+};
+
+// ---- 事故・故障のとき ----
+const emergencyFields = [['insurer','em-insurer',100],['insurerPhone','em-insurer-phone',30],['policyNo','em-policy',100],['roadName','em-road',100],['roadPhone','em-road-phone',30],['memo','em-memo',1000]];
+const telHref = phone => 'tel:' + encodeURIComponent(phone.replace(/[^0-9+#*]/g,''));
+const validPhone = phone => /^[0-9+\-() #*]{0,30}$/.test(phone);
+function renderEmergency(car) {
+  const info = car?.emergency ?? {};
+  const call = (label, phone, sub) => el('a',{class:'call',href:telHref(phone)},el('b',{text:label}),el('small',{text:sub ?? phone}));
+  byId('em-calls').replaceChildren(...[
+    call('警察','110','事故はまず110番'),
+    call('救急・消防','119','けが人がいるとき'),
+    info.insurerPhone ? call(info.insurer || '保険会社',info.insurerPhone,'事故受付 '+info.insurerPhone) : null,
+    info.roadPhone ? call(info.roadName || 'ロードサービス',info.roadPhone,'故障・レッカー '+info.roadPhone) : null].filter(Boolean));
+  const rows = [['保険会社',info.insurer],['証券番号',info.policyNo],['ロードサービス',info.roadName],['メモ',info.memo]].filter(([,value]) => value);
+  byId('em-info').replaceChildren(...rows.flatMap(([label,value]) => [el('dt',{text:label}),el('dd',{text:value})]));
+  byId('em-info').hidden = !rows.length;
+  byId('em-hint').hidden = !car || !!(info.insurerPhone || info.roadPhone);
+  const edit = byId('em-edit');
+  edit.hidden = !car;
+  if (!edit.open || specCarIdEmergency !== car?.id) {
+    for (const [field,id] of emergencyFields) byId(id).value = info[field] ?? '';
+    specCarIdEmergency = car?.id;
+  }
+  // 事故・トラブルの記録
+  for (const id of ['inc-date','inc-memo','inc-files','inc-save']) byId(id).disabled = !car;
+  byId('inc-date').max = today();
+  const incidents = [...(car?.incidents ?? [])].sort((a,b) => b.date.localeCompare(a.date));
+  byId('inc-list').replaceChildren(...incidents.map(entry => el('li',{},
+    el('div',{},el('time',{dateTime:entry.date,text:pretty(entry.date)}),entry.memo ? el('span',{class:'memo',text:entry.memo}) : null,photoThumbs(entry.photos,'事故・トラブル')),
+    el('button',{class:'secondary small-btn',text:'削除','aria-label':pretty(entry.date)+'の記録を削除',onclick:async () => {
+      if (!confirm(pretty(entry.date)+'の事故・トラブルの記録を削除しますか？')) return;
+      const current = active();
+      if (!current || !await commit(updateCar(current,{incidents:(current.incidents ?? []).filter(item => item.id !== entry.id)}))) return;
+      render();
+      say('削除しました。');
+    }}))));
+}
+let specCarIdEmergency = null;
+byId('em-form').onsubmit = async event => {
+  event.preventDefault();
+  const car = active();
+  if (!car) return;
+  const emergency = {};
+  for (const [field,id,max] of emergencyFields) {
+    const value = byId(id).value.trim().slice(0,max);
+    if ((field === 'insurerPhone' || field === 'roadPhone') && !validPhone(value)) { say('電話番号は数字とハイフンで入力してください。'); return; }
+    if (value) emergency[field] = value;
+  }
+  if (!await commit(updateCar(car,{emergency}))) return;
+  byId('em-edit').open = false;
+  render();
+  say('緊急連絡先を保存しました。');
+};
+byId('inc-form').onsubmit = async event => {
+  event.preventDefault();
+  const car = active();
+  const date = byId('inc-date').value;
+  const memo = byId('inc-memo').value.trim().slice(0,2000);
+  if (!car || !validDate(date)) return;
+  const files = Array.from(byId('inc-files').files);
+  if (!memo && !files.length) { say('メモか写真を入れてください。'); return; }
+  byId('inc-save').disabled = true;
+  let photos;
+  try { photos = await compressFiles(files,8); }
+  catch (error) {
+    say(error.message === 'count' ? '写真は1回の記録につき8枚までです。' : '写真を読み込めませんでした。');
+    byId('inc-save').disabled = false;
+    return;
+  }
+  const entry = {id:newId(),date};
+  if (memo) entry.memo = memo;
+  if (photos.length) entry.photos = photos;
+  const current = state.cars.find(item => item.id === car.id);
+  const saved = current && await commit(updateCar(current,{incidents:[...(current.incidents ?? []),entry]}));
+  byId('inc-save').disabled = false;
+  if (!saved) return;
+  byId('inc-memo').value = byId('inc-files').value = '';
+  byId('inc-date').value = today();
+  render();
+  say('事故・トラブルの記録を保存しました。');
+};
+
+// ---- グラフ（1つのグラフに1系列。色は1色、表でも確認できる） ----
+const chartColor = '#2f8a5f';
+const svgNS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs = {}, ...children) {
+  const node = document.createElementNS(svgNS,tag);
+  for (const [name,value] of Object.entries(attrs)) if (value !== undefined && value !== null) node.setAttribute(name,value);
+  node.append(...children.flat(Infinity).filter(Boolean));
+  return node;
+}
+function niceTicks(lo, hi, count = 4) {
+  if (hi - lo <= 0) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / count;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  const step = [1,2,2.5,5,10].map(factor => factor*magnitude).find(value => value >= raw);
+  const ticks = [];
+  for (let value = Math.floor(lo/step)*step; value <= Math.ceil(hi/step)*step + step/1000; value += step) ticks.push(Math.round(value/step*1000)/1000*step);
+  return ticks;
+}
+const shortDate = date => Number(date.slice(5,7)) + '/' + Number(date.slice(8,10));
+const monthLabel = month => Number(month.slice(5,7)) + '月';
+function chartFrame(title, summary, plot, table) {
+  const tip = el('div',{class:'chart-tip',hidden:true});
+  plot.setAttribute('role','img');
+  plot.setAttribute('aria-label',title + '。' + summary);
+  return {node:el('figure',{class:'chart'},el('figcaption',{text:title}),el('div',{class:'chart-plot'},plot,tip),
+    el('details',{class:'chart-table'},el('summary',{text:'表で見る'}),table)), tip};
+}
+function dataTable(headers, rows) {
+  return el('table',{},el('thead',{},el('tr',{},headers.map(text => el('th',{text})))),el('tbody',{},rows.map(row => el('tr',{},row.map(text => el('td',{text}))))));
+}
+const W = 420, H = 230, padL = 48, padR = 18, padT = 18, padB = 30;
+function placeTip(frame, plot, x, y, text) {
+  frame.tip.textContent = text;
+  frame.tip.hidden = false;
+  const box = plot.getBoundingClientRect();
+  const left = x / W * box.width, top = y / H * box.height;
+  frame.tip.style.left = Math.min(Math.max(left,60),box.width-60) + 'px';
+  frame.tip.style.top = Math.max(top-8,0) + 'px';
+}
+function lineChart(title, points, format, unit) {
+  // points: [{date, value, tip}] 日付順
+  const values = points.map(point => point.value);
+  const ticks = niceTicks(Math.min(...values),Math.max(...values));
+  const yMin = ticks[0], yMax = ticks.at(-1);
+  const times = points.map(point => Date.parse(point.date));
+  const t0 = times[0], t1 = times.at(-1);
+  const x = time => t1 === t0 ? (padL + W - padR)/2 : padL + (time - t0)/(t1 - t0)*(W - padL - padR);
+  const y = value => padT + (1 - (value - yMin)/(yMax - yMin))*(H - padT - padB);
+  const coords = points.map((point,index) => [x(times[index]),y(point.value)]);
+  const cross = svg('line',{y1:padT,y2:H-padB,stroke:'#8797a5','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});
+  const focus = svg('circle',{r:6,fill:chartColor,stroke:'#fff','stroke-width':2,visibility:'hidden'});
+  const last = coords.at(-1);
+  const plot = svg('svg',{viewBox:'0 0 '+W+' '+H,class:'chart-svg'},
+    ticks.map(tick => [svg('line',{x1:padL,x2:W-padR,y1:y(tick),y2:y(tick),stroke:'#e3e9ee','stroke-width':1}),
+      svg('text',{x:padL-8,y:y(tick)+4,'text-anchor':'end',class:'axis'},format(tick))]),
+    [0,points.length-1].filter((index,i,list) => list.indexOf(index) === i).map(index => svg('text',{x:coords[index][0],y:H-8,'text-anchor':index === 0 && points.length > 1 ? 'start' : 'end',class:'axis'},shortDate(points[index].date))),
+    svg('path',{d:'M'+coords.map(point => point.join(' ')).join(' L'),fill:'none',stroke:chartColor,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}),
+    coords.map(([cx,cy]) => svg('circle',{cx,cy,r:4,fill:chartColor,stroke:'#fff','stroke-width':2})),
+    svg('text',{x:Math.min(last[0],W-padR),y:last[1]-10,'text-anchor':'end',class:'value-label'},format(points.at(-1).value)+unit),
+    cross, focus);
+  const frame = chartFrame(title,'最新 '+format(points.at(-1).value)+unit+'、'+points.length+'件',plot,
+    dataTable(['日付',title],points.map(point => [pretty(point.date),format(point.value)+unit])));
+  const hit = svg('rect',{x:padL,y:0,width:W-padL-padR,height:H,fill:'transparent'});
+  plot.append(hit);
+  const show = event => {
+    const box = plot.getBoundingClientRect();
+    const px = (event.clientX - box.left) / box.width * W;
+    let index = 0;
+    coords.forEach(([cx],i) => { if (Math.abs(cx - px) < Math.abs(coords[index][0] - px)) index = i; });
+    const [cx,cy] = coords[index];
+    cross.setAttribute('x1',cx); cross.setAttribute('x2',cx); cross.setAttribute('visibility','visible');
+    focus.setAttribute('cx',cx); focus.setAttribute('cy',cy); focus.setAttribute('visibility','visible');
+    placeTip(frame,plot,cx,cy,points[index].tip);
+  };
+  hit.addEventListener('pointermove',show);
+  hit.addEventListener('pointerdown',show);
+  hit.addEventListener('pointerleave',() => { frame.tip.hidden = true; cross.setAttribute('visibility','hidden'); focus.setAttribute('visibility','hidden'); });
+  return frame.node;
+}
+function barChart(title, bars) {
+  // bars: [{label, value, tip}] 0 から始まる棒グラフ
+  const ticks = niceTicks(0,Math.max(...bars.map(bar => bar.value),1));
+  const yMax = ticks.at(-1);
+  const band = (W - padL - padR) / bars.length;
+  const width = Math.min(band - 2, Math.max(band*0.62,4));
+  const y = value => padT + (1 - value/yMax)*(H - padT - padB);
+  const base = H - padB;
+  const highlight = svg('rect',{y:padT,height:H-padT-padB,width:band,fill:'#e8eee6',visibility:'hidden'});
+  const plot = svg('svg',{viewBox:'0 0 '+W+' '+H,class:'chart-svg'},
+    highlight,
+    ticks.map(tick => [svg('line',{x1:padL,x2:W-padR,y1:y(tick),y2:y(tick),stroke:'#e3e9ee','stroke-width':1}),
+      svg('text',{x:padL-8,y:y(tick)+4,'text-anchor':'end',class:'axis'},tick >= 10000 ? (tick/10000)+'万' : number(tick))]));
+  const frame = chartFrame(title,'合計 '+yen(bars.reduce((sum,bar) => sum + bar.value,0)),plot,
+    dataTable(['月','費用'],bars.map(bar => [bar.month,yen(bar.value)])));
+  bars.forEach((bar,index) => {
+    const bx = padL + index*band + (band - width)/2;
+    const top = y(bar.value);
+    const r = Math.min(4,width/2,base - top);
+    if (bar.value > 0) plot.append(svg('path',{fill:chartColor,d:'M'+bx+' '+base+' V'+(top+r)+' Q'+bx+' '+top+' '+(bx+r)+' '+top+' H'+(bx+width-r)+' Q'+(bx+width)+' '+top+' '+(bx+width)+' '+(top+r)+' V'+base+' Z'}));
+    if (index % (bars.length > 6 ? 2 : 1) === (bars.length - 1) % (bars.length > 6 ? 2 : 1)) plot.append(svg('text',{x:padL+index*band+band/2,y:H-8,'text-anchor':'middle',class:'axis'},bar.label));
+    const hit = svg('rect',{x:padL+index*band,y:0,width:band,height:H,fill:'transparent'});
+    const show = () => { highlight.setAttribute('x',padL+index*band); highlight.setAttribute('visibility','visible'); placeTip(frame,plot,padL+index*band+band/2,Math.min(top,base-20),bar.tip); };
+    hit.addEventListener('pointerenter',show);
+    hit.addEventListener('pointerdown',show);
+    hit.addEventListener('pointerleave',() => { frame.tip.hidden = true; highlight.setAttribute('visibility','hidden'); });
+    plot.append(hit);
+  });
+  return frame.node;
+}
+function odometerReadings(car) {
+  const byDate = new Map();
+  const add = (date, km) => { if (Number.isInteger(km) && validDate(date)) byDate.set(date,Math.max(km,byDate.get(date) ?? 0)); };
+  if (car?.odometer) add(car.odometer.date,car.odometer.km);
+  for (const entry of car?.fuel ?? []) add(entry.date,entry.km);
+  for (const [name,detail] of Object.entries(car?.details ?? {})) add(name.slice(-10),detail.km);
+  return [...byDate].sort((a,b) => a[0].localeCompare(b[0])).map(([date,km]) => ({date,value:km,tip:pretty(date)+'　'+number(km)+'km'}));
+}
+function renderCharts(car) {
+  const box = byId('charts');
+  const empty = text => el('p',{class:'muted chart-empty',text});
+  const stats = fuelStats(car);
+  const economy = stats.entries.filter(entry => stats.economy.has(entry.id)).map(entry => ({date:entry.date,value:stats.economy.get(entry.id),tip:pretty(entry.date)+'　'+stats.economy.get(entry.id).toFixed(1)+' km/L'}));
+  const now = today();
+  const months = Array.from({length:12},(_,index) => addMonths(now.slice(0,7)+'-01',index-11).slice(0,7));
+  const entries = costEntries(car);
+  const bars = months.map(month => {
+    const value = entries.filter(entry => entry.date.startsWith(month)).reduce((sum,entry) => sum + entry.cost,0);
+    return {month:Number(month.slice(0,4))+'年'+Number(month.slice(5,7))+'月',label:monthLabel(month),value,tip:Number(month.slice(5,7))+'月　'+yen(value)};
+  });
+  const readings = odometerReadings(car);
+  box.replaceChildren(
+    economy.length >= 2 ? lineChart('燃費の推移',economy,value => value.toFixed(1),' km/L') : el('figure',{class:'chart'},el('figcaption',{text:'燃費の推移'}),empty('満タン給油を走行距離つきで3回以上記録すると表示されます。')),
+    bars.some(bar => bar.value > 0) ? barChart('月ごとの費用（直近12か月）',bars) : el('figure',{class:'chart'},el('figcaption',{text:'月ごとの費用（直近12か月）'}),empty('整備・給油・カスタムの費用を入れると表示されます。')),
+    readings.length >= 2 ? lineChart('走行距離の推移',readings,value => value >= 10000 ? (value/10000).toFixed(value % 10000 ? 1 : 0)+'万' : number(value),' km') : el('figure',{class:'chart'},el('figcaption',{text:'走行距離の推移'}),empty('走行距離を2回以上記録すると表示されます。')));
+}
+
+// ---- 整備記録簿（印刷してPDFに保存） ----
+function buildRecordBook(car) {
+  const withCost = byId('book-cost').checked, withMemo = byId('book-memo').checked, withParts = byId('book-parts').checked;
+  const info = car.inspection ?? {};
+  const current = currentKm(car);
+  const rows = [];
+  for (const item of allItems()) {
+    const products = itemProducts(car,item.id);
+    for (const date of itemDates(car,item.id)) {
+      const detail = detailFor(car,item.id,date);
+      rows.push({date, item:item.name, product:products[date] ?? '', km:Number.isInteger(detail.km) ? number(detail.km)+' km' : '', cost:Number.isInteger(detail.cost) ? yen(detail.cost) : '', memo:detail.memo ?? ''});
+    }
+  }
+  rows.sort((a,b) => a.date.localeCompare(b.date) || a.item.localeCompare(b.item));
+  const head = ['実施日','項目','製品・内容','走行距離'];
+  if (withCost) head.push('費用');
+  if (withMemo) head.push('メモ');
+  const table = (headers, body) => el('table',{},el('thead',{},el('tr',{},headers.map(text => el('th',{text})))),el('tbody',{},body.length ? body.map(row => el('tr',{},row.map(text => el('td',{text})))) : el('tr',{},el('td',{colspan:headers.length,text:'記録はありません'}))));
+  const facts = [['車名',info.carName ? info.carName + '（' + car.name + '）' : car.name],['自動車登録番号',info.plate],['型式',info.model],['車台番号',info.chassisNo],
+    ['初度登録年月',info.firstRegistration ? prettyMonth(info.firstRegistration) : ''],['車検満了日',info.expiry ? pretty(info.expiry) : ''],
+    ['現在の走行距離',current ? number(current.km)+' km（'+pretty(current.date)+'時点）' : '']].filter(([,value]) => value);
+  const parts = [...(car.parts ?? [])].sort((a,b) => a.date.localeCompare(b.date));
+  const partHead = ['取付日','パーツ名','品番','購入先'];
+  if (withCost) partHead.push('価格');
+  if (withMemo) partHead.push('メモ');
+  byId('print-area').replaceChildren(...[
+    el('h1',{text:'整備記録簿'}),
+    el('p',{class:'print-meta',text:'作成日　'+pretty(today())+'　／　マイガレージで作成'}),
+    el('dl',{class:'print-facts'},facts.flatMap(([label,value]) => [el('dt',{text:label}),el('dd',{text:value})])),
+    el('h2',{text:'整備・交換の記録（'+rows.length+'件）'}),
+    table(head,rows.map(row => [pretty(row.date),row.item,row.product,row.km,...(withCost ? [row.cost] : []),...(withMemo ? [row.memo] : [])])),
+    withParts ? [el('h2',{text:'カスタム・パーツの記録（'+parts.length+'件）'}),
+      table(partHead,parts.map(part => [pretty(part.date),part.name,part.partNo ?? '',part.shop ?? '',...(withCost ? [Number.isInteger(part.price) ? yen(part.price) : ''] : []),...(withMemo ? [part.memo ?? ''] : [])]))] : null].flat().filter(Boolean));
+}
+function renderBook(car) {
+  byId('book-make').disabled = !car;
+  const count = car ? allItems().reduce((sum,item) => sum + itemDates(car,item.id).length,0) : 0;
+  byId('book-count').textContent = car ? '整備・交換の記録 ' + count + '件' + ((car.parts ?? []).length ? '、カスタム ' + car.parts.length + '件' : '') + 'を1つの書類にまとめます。' : '';
+}
+byId('book-make').onclick = () => {
+  const car = active();
+  if (!car) return;
+  buildRecordBook(car);
+  const title = document.title;
+  document.title = '整備記録簿_' + car.name.replace(/[\\/:*?"<>|]/g,'') + '_' + today();
+  addEventListener('afterprint',() => { document.title = title; },{once:true});
+  setTimeout(() => window.print(),50);
 };
 
 // ---- 画面全体の更新 ----
@@ -1621,7 +2187,12 @@ function render() {
   renderAlerts();
   renderItems(car);
   renderFuel(car);
+  renderCharts(car);
   renderCosts(car);
+  renderSpecs(car);
+  renderParts(car);
+  renderBook(car);
+  renderEmergency(car);
   renderInspection(car);
   renderDeadlines(car);
   renderDocuments(car);

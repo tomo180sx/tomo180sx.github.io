@@ -125,6 +125,7 @@ label.check{display:flex;align-items:center;gap:.5rem;min-height:44px;margin:.35
 .interval{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.6rem;align-items:end}
 .interval label{margin-top:.5rem}
 .interval button{margin-bottom:.3rem}
+.scope{border:1px solid #dce3e8;border-radius:10px;padding:.25rem .9rem .5rem;margin:.75rem 0 0}.scope legend{font-weight:700;padding:0 .3rem}.scope label.check{align-items:flex-start;font-weight:400;margin:.2rem 0}.scope input[type=radio]{width:1.2rem;height:1.2rem;min-height:0;margin:.15rem 0 0;flex-shrink:0;accent-color:#1f3a2d}.scope small{display:block}.scope label.check{flex-wrap:wrap;column-gap:.5rem}.scope label.check small{flex-basis:100%;padding-left:1.7rem}
 .reminder-form{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .reminder-form input{width:6.5rem;margin:.35rem 0}
 .notify-state{margin:.75rem 0 .5rem}
@@ -379,6 +380,11 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <h2>Googleドライブ用バックアップ</h2>
 <p class="muted">データはこの端末の中だけにあります。バックアップをGoogleドライブに保存しておくと、機種変更や故障のときに「ファイルから復元」で戻せます。スマホでは共有メニューからGoogleドライブを選べます。</p>
 <p class="odo" id="backup-last"></p>
+<fieldset class="scope"><legend>バックアップに入れる写真</legend>
+<label class="check"><input type="radio" name="backup-scope" value="documents">書類の写真だけ（車検証・保険など）<small id="size-documents"></small></label>
+<label class="check"><input type="radio" name="backup-scope" value="all">すべての写真（整備・カスタム・事故の写真、愛車の写真も）<small id="size-all"></small></label>
+</fieldset>
+<p class="note">整備などの記録（日付・距離・費用・メモ）は、どちらを選んでもすべて入ります。「書類の写真だけ」から同じ端末で復元したときは、端末に残っている整備などの写真はそのまま残ります。</p>
 <div class="actions"><button id="backup">バックアップを保存</button><a class="action" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Googleドライブを開く</a><button id="restore" class="secondary">ファイルから復元</button></div>
 <input hidden id="file" type="file" accept=".json,application/json,text/plain,application/octet-stream">
 <p class="note" id="usage"></p>
@@ -523,7 +529,8 @@ const validParts = list => list === undefined || (Array.isArray(list) && list.le
   validPhotoList(part.photos,maxRecordPhotos)) && uniqueIds(list));
 const validOdometer = odometer => odometer === undefined || (isObject(odometer) && intIn(odometer.km,0,9999999) && validDate(odometer.date));
 const validSettings = settings => settings === undefined || (isObject(settings) &&
-  (settings.reminderDays === undefined || intIn(settings.reminderDays,1,365)) && (settings.lastBackup === undefined || validDate(settings.lastBackup)));
+  (settings.reminderDays === undefined || intIn(settings.reminderDays,1,365)) && (settings.lastBackup === undefined || validDate(settings.lastBackup)) &&
+  (settings.backupScope === undefined || settings.backupScope === 'documents' || settings.backupScope === 'all'));
 function validCar(car, ids, customIds) {
   return isObject(car) && typeof car.id === 'string' && typeof car.name === 'string' && !!car.name.trim() && car.name.length <= 80 &&
     validDates(car.dates) && (car.filterDates === undefined || validDates(car.filterDates)) &&
@@ -878,7 +885,7 @@ function showView(next) {
   view = next;
   for (const button of document.querySelectorAll('.view-nav button')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
   for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = !panel.dataset.panel.split(' ').includes(view);
-  if (view === 'settings') { updateUsage(); renderReminderSettings(); }
+  if (view === 'settings') { updateUsage(); renderReminderSettings(); renderBackupSizes(); }
   scrollTo({top:Math.min(scrollY,byId('alerts').offsetTop),behavior:'instant'});
 }
 for (const button of document.querySelectorAll('.view-nav button')) button.onclick = () => showView(button.dataset.view);
@@ -1694,7 +1701,59 @@ byId('notify-test').onclick = async () => {
 };
 
 // ---- バックアップと復元 ----
+// 「書類の写真だけ」のバックアップ：整備・カスタム・事故の写真と愛車の写真を外す（記録の文字情報はすべて残す）
+const backupScope = () => state.settings?.backupScope ?? 'documents';
+function lightCopy(data) {
+  const strip = list => list?.map(({photos, ...rest}) => rest);
+  return {...data, backupInfo:{photos:'documents', created:today()}, cars:data.cars.map(car => {
+    const {photo, ...rest} = car;
+    const next = {...rest};
+    if (car.details) next.details = Object.fromEntries(Object.entries(car.details).map(([name,{photos, ...detail}]) => [name,detail]));
+    if (car.parts) next.parts = strip(car.parts);
+    if (car.incidents) next.incidents = strip(car.incidents);
+    return next;
+  })};
+}
+function backupPayload() {
+  return backupScope() === 'all' ? state : lightCopy(state);
+}
+const megabytes = bytes => (bytes/1048576 < 0.1 ? '0.1MB未満' : '約' + (bytes/1048576).toFixed(1) + 'MB');
+let sizeTimer;
+function renderBackupSizes() {
+  // 重い計算なので、設定タブを開いているときだけ少し遅らせて計算する
+  clearTimeout(sizeTimer);
+  sizeTimer = setTimeout(() => {
+    try {
+      byId('size-documents').textContent = '目安 ' + megabytes(JSON.stringify(lightCopy(state)).length);
+      byId('size-all').textContent = '目安 ' + megabytes(JSON.stringify(state).length);
+    } catch {}
+  },150);
+}
+function mergeKeptPhotos(data) {
+  // 写真を外したバックアップを復元するとき、同じ記録の写真が端末に残っていれば引き継ぐ
+  const pick = (list, oldList) => list?.map(entry => entry.photos ? entry : {...entry, ...(oldList?.find(old => old.id === entry.id)?.photos ? {photos:oldList.find(old => old.id === entry.id).photos} : {})});
+  const {backupInfo, ...rest} = data;
+  return {...rest, cars:data.cars.map(car => {
+    const old = state.cars.find(item => item.id === car.id);
+    if (!old) return car;
+    const next = {...car};
+    if (!next.photo && old.photo) next.photo = old.photo;
+    if (next.details) next.details = Object.fromEntries(Object.entries(next.details).map(([name,detail]) =>
+      [name, !detail.photos && old.details?.[name]?.photos ? {...detail, photos:old.details[name].photos} : detail]));
+    if (next.parts) next.parts = pick(next.parts, old.parts);
+    if (next.incidents) next.incidents = pick(next.incidents, old.incidents);
+    return next;
+  })};
+}
+for (const radio of document.querySelectorAll('input[name=backup-scope]')) radio.onchange = async () => {
+  if (!radio.checked) return;
+  if (!await commit({...state,settings:{...state.settings,backupScope:radio.value}})) return;
+  render();
+  say(radio.value === 'all' ? 'すべての写真をバックアップに入れます。' : '書類の写真だけをバックアップに入れます。');
+};
 function renderBackupInfo() {
+  for (const radio of document.querySelectorAll('input[name=backup-scope]')) radio.checked = radio.value === backupScope();
+  if (view === 'settings') renderBackupSizes();
   const last = state.settings?.lastBackup;
   byId('backup-last').textContent = last ? '前回のバックアップ　' + pretty(last) + (daysUntil(last) < 0 ? '（' + (-daysUntil(last)) + '日前）' : '（今日）') : 'まだバックアップしていません';
 }
@@ -1703,8 +1762,8 @@ async function markBackup() {
   render();
 }
 byId('backup').onclick = async () => {
-  const filename = 'my-garage-' + today() + '.json';
-  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const filename = 'my-garage-' + today() + (backupScope() === 'all' ? '-full' : '') + '.json';
+  const blob = new Blob([JSON.stringify(backupPayload(),null,2)],{type:'application/json'});
   if (window.showSaveFilePicker) {
     try {
       const handle = await window.showSaveFilePicker({suggestedName:filename,types:[{description:'ガレージのバックアップ',accept:{'application/json':['.json']}}]});
@@ -1749,6 +1808,9 @@ byId('file').onchange = async event => {
   try {
     if (file.size > maxBackupBytes) throw new Error();
     data = JSON.parse(await file.text());
+    const light = data?.backupInfo?.photos === 'documents';
+    if (light) data = mergeKeptPhotos(data);
+    else if (data && typeof data === 'object') delete data.backupInfo;
     if (!valid(data)) throw new Error();
   } catch { say('バックアップを読み込めませんでした。このアプリで保存したJSONファイルを選んでください。'); return; }
   if (savingPhotos) { say('写真の保存が終わってから復元してください。'); return; }

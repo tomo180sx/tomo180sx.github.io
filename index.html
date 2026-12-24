@@ -201,19 +201,19 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
   main{padding:0 .85rem 5rem}
   section{padding:1.1rem}.car-photo{margin:-1.1rem -1.1rem 1rem;height:160px}
   .car-top{grid-template-columns:1fr}
-  .view-nav button{font-size:.78rem;padding:.55rem .1rem}
+  .view-nav button{font-size:.9rem;padding:.55rem .1rem}
   .documents form{grid-template-columns:1fr}.documents form button{justify-self:start}
   .spec{grid-template-columns:1fr;gap:0}.spec dd{margin-bottom:.45rem}
   .interval{grid-template-columns:1fr 1fr}.interval button{grid-column:1/-1;justify-self:start}
 }
 </style>
-<header><img class="brand-icon" src="icons/icon-192-v2.png" alt=""><div><p class="brand-en">MAINTENANCE LOG</p><h1>マイガレージ</h1><p class="sub">整備・燃費・カスタム・書類をまとめて記録</p></div></header>
+<header><img class="brand-icon" src="icons/icon-192-v2.png" alt=""><div><p class="brand-en">MAINTENANCE LOG</p><h1>マイガレージ</h1><p class="sub">整備・燃費・書類をまとめて記録</p></div></header>
 <main>
 <nav class="view-nav" aria-label="画面切り替え">
 <button type="button" data-view="maint" aria-pressed="true">整備</button>
-<button type="button" data-view="fuel" aria-pressed="false">給油・費用</button>
+<button type="button" data-view="fuel" aria-pressed="false" aria-label="給油・費用">給油</button>
 <button type="button" data-view="mycar" aria-pressed="false">愛車</button>
-<button type="button" data-view="papers" aria-pressed="false">書類・緊急</button>
+<button type="button" data-view="papers" aria-pressed="false" aria-label="書類・緊急">書類</button>
 <button type="button" data-view="settings" aria-pressed="false">設定</button>
 </nav>
 <div class="alerts" id="alerts" role="status" hidden></div>

@@ -1,7 +1,7 @@
 {
   "name": "マイガレージ",
   "short_name": "マイガレージ",
-  "description": "愛車のオイル・オイルフィルター交換記録と車両書類の写真を端末内で管理するアプリ",
+  "description": "愛車の整備記録・給油と燃費・車検や保険の期限・書類の写真を端末内で管理するアプリ",
   "lang": "ja",
   "id": "./",
   "start_url": "./",
@@ -11,8 +11,52 @@
   "background_color": "#e7e1d5",
   "theme_color": "#1b3328",
   "icons": [
-    {"src": "icons/icon-192-v2.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-maskable-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "lifestyle",
+    "utilities",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "screenshots/maint.jpg",
+      "sizes": "900x1600",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "整備の記録と次回の目安"
+    },
+    {
+      "src": "screenshots/fuel.jpg",
+      "sizes": "900x1600",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "燃費と費用のグラフ"
+    },
+    {
+      "src": "screenshots/papers.jpg",
+      "sizes": "900x1600",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "事故・故障のときの連絡先"
+    }
   ]
 }

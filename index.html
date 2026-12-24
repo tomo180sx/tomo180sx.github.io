@@ -172,6 +172,24 @@ label.check{display:flex;align-items:center;gap:.5rem;min-height:44px;margin:.35
   #print-area tr{break-inside:avoid}
 }
 @media(max-width:650px){.spec-row{grid-template-columns:1fr auto;gap:.2rem .5rem}.spec-row input{grid-column:1/-1;grid-row:2}.spec-row button{grid-column:2;grid-row:1}}
+/* はじめての案内 */
+#welcome{width:min(94vw,520px);padding:1.4rem}
+#welcome h2{font-size:1.3rem;margin-top:.4rem}
+.welcome-progress{font-size:.85rem;color:#4f6070;font-weight:700;letter-spacing:.1em}
+.welcome-badge{display:block;width:64px;height:64px;border-radius:16px;margin:0 auto .75rem}
+#welcome .inline input{margin:.35rem 0}
+#welcome-note{min-height:1.5em;margin:.75rem 0 0;color:#2d5141;font-weight:600}
+.welcome-foot{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.welcome-points{margin:.5rem 0;padding-left:1.2rem}
+.welcome-points li{display:list-item;border:0;padding:.2rem 0}
+.link-btn{background:none;color:#4f6070;text-decoration:underline;padding:.4rem;min-height:36px}
+.protect-on{background:#e7f4ec;color:#1d5b34}
+.protect-off{background:#fdf1e4;color:#7a4510}
+/* オンライン確認（広告の開始時に有効化） */
+#offline-lock{position:fixed;inset:0;z-index:30;overflow:auto;background:#e7e1d5;padding:1.5rem 1rem 3rem}
+#offline-lock>div{max-width:640px;margin:auto}
+#offline-lock section{margin-top:1rem}
+.lock-car h3{margin-bottom:.4rem}
 /* お知らせ表示（トースト） */
 #message{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);z-index:20;max-width:min(92vw,560px);margin:0;padding:.75rem 1.1rem;border-radius:12px;background:#1b3328;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #message:empty{display:none}
@@ -380,6 +398,7 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <h2>Googleドライブ用バックアップ</h2>
 <p class="muted">データはこの端末の中だけにあります。バックアップをGoogleドライブに保存しておくと、機種変更や故障のときに「ファイルから復元」で戻せます。スマホでは共有メニューからGoogleドライブを選べます。</p>
 <p class="odo" id="backup-last"></p>
+<p class="odo" id="protect-state"></p><div class="actions" style="margin-top:0"><button type="button" id="protect-request" class="secondary" hidden>データ保護を有効にする</button></div>
 <fieldset class="scope"><legend>バックアップに入れる写真</legend>
 <label class="check"><input type="radio" name="backup-scope" value="documents">書類の写真だけ（車検証・保険など）<small id="size-documents"></small></label>
 <label class="check"><input type="radio" name="backup-scope" value="all">すべての写真（整備・カスタム・事故の写真、愛車の写真も）<small id="size-all"></small></label>
@@ -388,10 +407,58 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <div class="actions"><button id="backup">バックアップを保存</button><a class="action" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Googleドライブを開く</a><button id="restore" class="secondary">ファイルから復元</button></div>
 <input hidden id="file" type="file" accept=".json,application/json,text/plain,application/octet-stream">
 <p class="note" id="usage"></p>
-<p class="note">記録と写真はこの端末の中だけに保存され、外部へ送信されません。<a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></p>
+<p class="note">記録と写真はこの端末の中だけに保存され、外部へ送信されません。ブラウザの「サイトのデータ」を削除したり、アプリを削除したりするとデータも消えるため、定期的なバックアップをおすすめします。</p>
+</section>
+
+<section class="about-app" data-panel="settings" hidden>
+<h2>このアプリについて</h2>
+<div class="actions"><button type="button" id="guide-open" class="secondary">使い方の案内をもう一度見る</button><a class="action" href="terms.html" target="_blank" rel="noopener">利用規約</a><a class="action" href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></div>
 </section>
 </main>
 <p id="message" role="status"></p>
+<dialog id="welcome" aria-label="マイガレージへようこそ">
+<p class="welcome-progress">1 / 3</p>
+<div data-step="1">
+<img class="welcome-badge" src="icons/icon-192-v2.png" alt="">
+<h2>マイガレージへようこそ</h2>
+<p>整備・給油・車検・書類を、この端末の中にまとめて記録できます。まずは愛車を登録しましょう。</p>
+<p class="odo" id="welcome-has-car" hidden></p>
+<form id="welcome-add"><label for="welcome-name">車の名前</label><div class="inline"><input id="welcome-name" maxlength="80" placeholder="例 BMW 320i"><button>登録</button></div></form>
+<div class="welcome-foot"><button type="button" id="welcome-skip" class="link-btn">案内を閉じる</button><button type="button" id="welcome-next1">次へ</button></div>
+</div>
+<div data-step="2" hidden>
+<h2>車検の満了日を入れる</h2>
+<p class="muted" id="welcome-step2-car"></p>
+<p>満了日が近づくとお知らせします。国の「車検証閲覧アプリ」で出力したファイルがあれば、読み込むだけで登録できます。</p>
+<div class="actions"><button type="button" id="welcome-cert">車検証データを読み込む</button></div>
+<form id="welcome-expiry-form"><label for="welcome-expiry">または満了日を手入力</label><div class="inline"><input type="date" id="welcome-expiry" min="1900-01-01" required><button class="secondary">保存して次へ</button></div></form>
+<div class="welcome-foot"><button type="button" id="welcome-back2" class="link-btn">戻る</button><button type="button" id="welcome-next2" class="secondary">あとで入れる</button></div>
+</div>
+<div data-step="3" hidden>
+<h2>大切なデータを守るために</h2>
+<ul class="welcome-points">
+<li>記録と写真は<b>この端末の中だけ</b>に保存されます。外部には送られません。</li>
+<li>スマホの故障や機種変更、ブラウザのデータ削除で<b>消えてしまう</b>ことがあります。</li>
+<li>ときどき<b>バックアップをGoogleドライブに保存</b>しておくと安心です（設定タブからいつでもできます）。</li>
+</ul>
+<div class="actions"><button type="button" id="welcome-notify" class="secondary">通知を許可する</button><button type="button" id="welcome-backup" class="secondary">今すぐバックアップ</button></div>
+<p class="note">はじめることで、<a href="terms.html" target="_blank" rel="noopener">利用規約</a>と<a href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したものとします。</p>
+<div class="welcome-foot"><button type="button" id="welcome-back3" class="link-btn">戻る</button><button type="button" id="welcome-done">はじめる</button></div>
+</div>
+<p id="welcome-note" role="status"></p>
+</dialog>
+<div id="offline-lock" hidden><div>
+<section id="lock-main">
+<h2>インターネットにつないでください</h2>
+<p>最後にインターネットにつながってから3日以上たちました。一度つなぐと、またしばらくオフラインでも使えます。</p>
+<div class="actions"><button type="button" id="lock-retry">もう一度確認する</button><button type="button" id="lock-docs" class="danger">書類を見る（緊急用）</button></div>
+<p class="note" id="lock-note">事故や故障のときは「書類を見る（緊急用）」から、車検証・保険の写真と連絡先をすぐに確認できます。</p>
+</section>
+<div id="lock-emergency" hidden>
+<div class="actions"><button type="button" id="lock-docs-back" class="secondary">戻る</button></div>
+<div id="lock-cars"></div>
+</div>
+</div></div>
 <div id="print-area"></div>
 <dialog id="document-preview" aria-label="写真"><form method="dialog"><button>閉じる</button></form><img id="document-image" alt=""></dialog>
 <script>
@@ -530,7 +597,8 @@ const validParts = list => list === undefined || (Array.isArray(list) && list.le
 const validOdometer = odometer => odometer === undefined || (isObject(odometer) && intIn(odometer.km,0,9999999) && validDate(odometer.date));
 const validSettings = settings => settings === undefined || (isObject(settings) &&
   (settings.reminderDays === undefined || intIn(settings.reminderDays,1,365)) && (settings.lastBackup === undefined || validDate(settings.lastBackup)) &&
-  (settings.backupScope === undefined || settings.backupScope === 'documents' || settings.backupScope === 'all'));
+  (settings.backupScope === undefined || settings.backupScope === 'documents' || settings.backupScope === 'all') &&
+  (settings.onboarded === undefined || typeof settings.onboarded === 'boolean') && (settings.since === undefined || validDate(settings.since)));
 function validCar(car, ids, customIds) {
   return isObject(car) && typeof car.id === 'string' && typeof car.name === 'string' && !!car.name.trim() && car.name.length <= 80 &&
     validDates(car.dates) && (car.filterDates === undefined || validDates(car.filterDates)) &&
@@ -766,7 +834,9 @@ function computeAlerts() {
   }
   const hasData = state.cars.length > 0;
   const last = state.settings?.lastBackup;
-  if (hasData && !last) alerts.push({key:'backup|none', level:'info', notify:false, action:'backup', title:'バックアップ', body:'まだバックアップがありません。もしもの時のために保存しておきましょう。'});
+  const since = state.settings?.since;
+  if (hasData && !last && since && daysUntil(since) <= -7) alerts.push({key:'backup|first', level:'info', action:'backup', title:'バックアップのお知らせ', body:'使い始めて1週間たちました。まだバックアップがありません。もしもの時のために保存しておきましょう。'});
+  else if (hasData && !last) alerts.push({key:'backup|none', level:'info', notify:false, action:'backup', title:'バックアップ', body:'まだバックアップがありません。もしもの時のために保存しておきましょう。'});
   else if (hasData && daysUntil(last) <= -30) alerts.push({key:'backup|'+last, level:'info', action:'backup', title:'バックアップのお知らせ', body:'前回のバックアップから'+(-daysUntil(last))+'日たちました。'});
   return alerts.sort((a,b) => (levelRank[b.level] ?? -1) - (levelRank[a.level] ?? -1));
 }
@@ -793,6 +863,8 @@ function computeSchedule() {
     }
   }
   const last = state.settings?.lastBackup;
+  const since = state.settings?.since;
+  if (state.cars.length && !last && since) push('backup|first', addDays(since,7), null, 'バックアップのお知らせ', '', null, '使い始めて1週間たちました。まだバックアップがありません。設定タブから保存しましょう。');
   if (state.cars.length && last) push('backup|'+last, addDays(last,30), null, 'バックアップのお知らせ', '', null, '前回のバックアップから30日以上たちました。設定タブから保存しましょう。');
   return schedule;
 }
@@ -885,7 +957,7 @@ function showView(next) {
   view = next;
   for (const button of document.querySelectorAll('.view-nav button')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
   for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = !panel.dataset.panel.split(' ').includes(view);
-  if (view === 'settings') { updateUsage(); renderReminderSettings(); renderBackupSizes(); }
+  if (view === 'settings') { updateUsage(); renderReminderSettings(); renderBackupSizes(); renderProtection(); }
   scrollTo({top:Math.min(scrollY,byId('alerts').offsetTop),behavior:'instant'});
 }
 for (const button of document.querySelectorAll('.view-nav button')) button.onclick = () => showView(button.dataset.view);
@@ -961,7 +1033,7 @@ byId('add').onsubmit = async event => {
   const name = byId('name').value.trim();
   if (!name) { say('車の名前を入力してください。'); return; }
   const car = {id:newId(),name,dates:[]};
-  if (!await commit({...state,cars:[...state.cars,car]})) return;
+  if (!await commit({...state,settings:{...state.settings,since:state.settings?.since ?? today()},cars:[...state.cars,car]})) return;
   byId('name').value = '';
   byId('manage').open = false;
   selectCar(car.id);
@@ -1461,6 +1533,7 @@ byId('cert-file').onchange = async event => {
   if (!await commit(updateCar(current,{inspection}))) return;
   render();
   say('車検証データを読み込みました。' + (inspection.expiry ? '' : '満了日が見つからなかったため、手入力してください。'));
+  afterInspectionImported();
 };
 byId('expiry-form').onsubmit = async event => {
   event.preventDefault();
@@ -2242,6 +2315,154 @@ byId('book-make').onclick = () => {
   setTimeout(() => window.print(),50);
 };
 
+
+// ---- はじめての案内（初回起動の3ステップ） ----
+const welcome = byId('welcome');
+let welcomeStep = 1;
+function showWelcomeStep(step) {
+  welcomeStep = step;
+  for (const panel of welcome.querySelectorAll('[data-step]')) panel.hidden = Number(panel.dataset.step) !== step;
+  welcome.querySelector('.welcome-progress').textContent = step + ' / 3';
+  byId('welcome-note').textContent = '';
+  const car = active();
+  if (step === 1) {
+    byId('welcome-has-car').hidden = !car;
+    byId('welcome-add').hidden = !!car;
+    if (car) byId('welcome-has-car').textContent = '「' + car.name + '」が登録されています。';
+  }
+  if (step === 2) {
+    byId('welcome-expiry').value = car?.inspection?.expiry ?? '';
+    byId('welcome-step2-car').textContent = car ? car.name + 'の車検について' : '';
+  }
+  if (step === 3) {
+    const canNotify = notifySupported() && Notification.permission === 'default';
+    byId('welcome-notify').hidden = !canNotify;
+  }
+}
+function openWelcome() {
+  showWelcomeStep(1);
+  if (!welcome.open) welcome.showModal();
+}
+async function finishWelcome() {
+  welcome.close();
+  if (!state.settings?.onboarded) await commit({...state,settings:{...state.settings,onboarded:true}});
+  render();
+}
+byId('welcome-add').onsubmit = async event => {
+  event.preventDefault();
+  const name = byId('welcome-name').value.trim().slice(0,80);
+  if (!name) { byId('welcome-note').textContent = '車の名前を入力してください。'; return; }
+  const car = {id:newId(),name,dates:[]};
+  if (!await commit({...state,settings:{...state.settings,since:state.settings?.since ?? today()},cars:[...state.cars,car]})) return;
+  byId('welcome-name').value = '';
+  selectCar(car.id);
+  showWelcomeStep(2);
+};
+byId('welcome-next1').onclick = () => { if (active()) showWelcomeStep(2); else byId('welcome-note').textContent = '先に車を登録してください。'; };
+byId('welcome-cert').onclick = () => byId('cert-file').click();
+byId('welcome-expiry-form').onsubmit = async event => {
+  event.preventDefault();
+  const car = active();
+  const expiry = byId('welcome-expiry').value;
+  if (!car || !validDate(expiry)) return;
+  if (!await commit(updateCar(car,{inspection:{...car.inspection,expiry}}))) return;
+  render();
+  showWelcomeStep(3);
+};
+byId('welcome-next2').onclick = () => showWelcomeStep(3);
+byId('welcome-back2').onclick = () => showWelcomeStep(1);
+byId('welcome-back3').onclick = () => showWelcomeStep(2);
+byId('welcome-notify').onclick = async () => {
+  try { await Notification.requestPermission(); } catch {}
+  byId('welcome-notify').hidden = true;
+  byId('welcome-note').textContent = Notification.permission === 'granted' ? '通知を許可しました。' : '通知はあとから設定タブで許可できます。';
+  if (Notification.permission === 'granted') { registerBackgroundCheck(); checkReminders(); }
+};
+byId('welcome-backup').onclick = async () => {
+  byId('backup').click();
+  byId('welcome-note').textContent = 'バックアップを作成しました。保存先にGoogleドライブを選ぶと安心です。';
+};
+byId('welcome-done').onclick = finishWelcome;
+byId('welcome-skip').onclick = finishWelcome;
+welcome.addEventListener('cancel', event => { event.preventDefault(); finishWelcome(); });
+byId('guide-open').onclick = openWelcome;
+// 車検証の読み込みが案内の途中で終わったら、次のステップへ進む
+function afterInspectionImported() {
+  if (welcome.open && welcomeStep === 2 && active()?.inspection?.expiry) showWelcomeStep(3);
+}
+
+// ---- データ消失への備え（保存領域の保護） ----
+async function renderProtection() {
+  const text = byId('protect-state');
+  const button = byId('protect-request');
+  try {
+    const persisted = await navigator.storage?.persisted?.();
+    if (persisted === undefined) { text.textContent = ''; button.hidden = true; return; }
+    text.textContent = persisted ? 'データ保護：有効（端末の容量が少なくなっても、自動で消されにくい状態です）' : 'データ保護：未設定（端末の容量が少なくなると、ブラウザがデータを消すことがあります）';
+    text.className = 'odo ' + (persisted ? 'protect-on' : 'protect-off');
+    button.hidden = persisted;
+  } catch { text.textContent = ''; button.hidden = true; }
+}
+byId('protect-request').onclick = async () => {
+  let granted = false;
+  try { granted = await navigator.storage.persist(); } catch {}
+  await renderProtection();
+  say(granted ? 'データ保護を有効にしました。' : 'この端末では有効にできませんでした。ホーム画面に追加してから、もう一度お試しください。');
+};
+
+// ---- オンライン確認（広告の開始と同時に有効にする。今は無効） ----
+// 有効にすると、最後にネットにつながってから GRACE_DAYS 日を過ぎたときに案内画面を出す。
+// その画面からも、緊急用に書類・車検・保険の情報は必ず見られる。月額プランの会員は対象外にする予定。
+const ONLINE_REQUIRED = false;
+const GRACE_DAYS = 3;
+const onlineKey = key + '-last-online';
+const lastOnline = () => { try { return Number(localStorage.getItem(onlineKey)) || 0; } catch { return 0; } };
+const markOnline = () => { try { localStorage.setItem(onlineKey,String(Date.now())); } catch {} };
+const isSubscriber = () => false;
+async function probeOnline() {
+  if (!navigator.onLine) return false;
+  try {
+    const response = await fetch('manifest.webmanifest?online-check=' + Date.now(),{cache:'no-store'});
+    if (response.ok) { markOnline(); return true; }
+  } catch {}
+  return false;
+}
+function renderEmergencyView() {
+  byId('lock-cars').replaceChildren(...state.cars.map(car => {
+    const info = car.inspection ?? {}, emergency = car.emergency ?? {};
+    const calls = [['警察','110'],['救急・消防','119'],
+      emergency.insurerPhone ? [emergency.insurer || '保険会社',emergency.insurerPhone] : null,
+      emergency.roadPhone ? [emergency.roadName || 'ロードサービス',emergency.roadPhone] : null].filter(Boolean);
+    const facts = [['登録番号',info.plate],['車検満了日',info.expiry ? pretty(info.expiry) : ''],['保険会社',emergency.insurer],['証券番号',emergency.policyNo]].filter(([,value]) => value);
+    return el('section',{class:'lock-car'},
+      el('h3',{text:car.name}),
+      el('div',{class:'calls'},calls.map(([label,phone]) => el('a',{class:'call',href:telHref(phone)},el('b',{text:label}),el('small',{text:phone})))),
+      facts.length ? el('dl',{class:'spec'},facts.flatMap(([label,value]) => [el('dt',{text:label}),el('dd',{text:value})])) : null,
+      (car.documents ?? []).length ? el('ul',{},car.documents.map(photo => el('li',{},
+        el('span',{class:'document-label'},documentTypes.get(photo.type)),
+        el('button',{type:'button',class:'small-btn',text:'表示',onclick:() => preview(photo.image,documentTypes.get(photo.type)+'の写真')})))) : el('p',{class:'muted',text:'書類の写真は登録されていません。'}));
+  }));
+  if (!state.cars.length) byId('lock-cars').replaceChildren(el('p',{class:'muted',text:'登録された車はありません。'}));
+}
+async function checkOnlineLock() {
+  const lock = byId('offline-lock');
+  if (!ONLINE_REQUIRED || isSubscriber()) { lock.hidden = true; return; }
+  if (!lastOnline()) markOnline();
+  if (await probeOnline()) { lock.hidden = true; return; }
+  const expired = Date.now() - lastOnline() > GRACE_DAYS*86400000;
+  lock.hidden = !expired;
+  if (expired) { byId('lock-emergency').hidden = true; byId('lock-main').hidden = false; }
+}
+byId('lock-retry').onclick = async () => {
+  byId('lock-retry').disabled = true;
+  await checkOnlineLock();
+  byId('lock-retry').disabled = false;
+  if (!byId('offline-lock').hidden) byId('lock-note').textContent = 'まだインターネットにつながっていません。電波のよい場所でもう一度お試しください。';
+};
+byId('lock-docs').onclick = () => { renderEmergencyView(); byId('lock-main').hidden = true; byId('lock-emergency').hidden = false; };
+byId('lock-docs-back').onclick = () => { byId('lock-emergency').hidden = true; byId('lock-main').hidden = false; };
+addEventListener('online',() => checkOnlineLock());
+
 // ---- 画面全体の更新 ----
 function render() {
   const car = active();
@@ -2271,12 +2492,15 @@ load().then(() => {
   selectCar(state.cars[0]?.id);
   checkReminders();
   registerBackgroundCheck();
+  checkOnlineLock();
+  if (!state.settings?.onboarded && !state.cars.length) openWelcome();
 });
 // 日付が変わったときやアプリに戻ったときに表示と通知を更新
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !ready) return;
   render();
   checkReminders();
+  checkOnlineLock();
 });
 // PWA：オフラインで使えるようにする（https または localhost で公開したときだけ動作）
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

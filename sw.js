@@ -1,11 +1,12 @@
 // マイガレージ Service Worker
 // アプリを更新して公開するときは、CACHE の番号を1つ上げてください。
-const CACHE = 'my-garage-shell-9';
+const CACHE = 'my-garage-shell-10';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './privacy.html',
+  './terms.html',
   './icons/icon-192-v2.png',
   './icons/icon-512-v2.png',
   './icons/icon-maskable-512-v2.png'
@@ -25,7 +26,10 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // オンライン確認用の通信はキャッシュを使わない
+  if (url.searchParams.has('online-check')) return;
 
   // ページ本体：ネット優先（更新をすぐ反映）、オフライン時は保存済みのものを表示
   if (request.mode === 'navigate') {

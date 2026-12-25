@@ -472,6 +472,7 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <h2>マイガレージが新しくなりました</h2>
 <p class="odo" id="whatsnew-date"></p>
 <ul class="welcome-points" id="whatsnew-list"></ul>
+<p class="muted" id="whatsnew-note">気づいたことがあれば、設定の「ご意見・不具合を送る」から教えてください。</p>
 <div class="welcome-foot"><button type="button" id="whatsnew-feedback" class="link-btn" hidden>ご意見を送る</button><button type="button" id="whatsnew-close">閉じる</button></div>
 </dialog>
 <dialog id="document-preview" aria-label="写真"><form method="dialog"><button>閉じる</button></form><img id="document-image" alt=""></dialog>
@@ -2563,7 +2564,7 @@ byId('prev-restore').onclick = async () => {
 };
 
 // ---- ご意見・不具合を送る（送り先のフォームURLを入れると表示される） ----
-const FEEDBACK_URL = '';
+const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdBc13OlkA5u6GTF-Bz2E4dJPol_48kZ-kF0GdDUqHvCD3T1Q/viewform?usp=pp_url&entry.2098536601={info}';
 function openFeedback() {
   if (!FEEDBACK_URL) return;
   const android = (navigator.userAgent.match(/Android [\d.]+/) ?? [''])[0];
@@ -2585,7 +2586,7 @@ const changelog = [
   {build:'2026.12.25.2', date:'2026年12月25日', items:[
     'アプリを更新する前のデータを、自動で控えるようにしました。困ったときは「設定 → 更新前のデータに戻す」で戻せます。',
     'バックアップのお知らせを分かりやすくしました。長い間バックアップしていないときは、目立つ色でお知らせします。',
-    '設定に「更新のお知らせ」を追加しました。いつでもこの内容を見直せます。'
+    '設定に「ご意見・不具合を送る」を追加しました。使いにくいところや、ほしい機能を気軽に教えてください。'
   ]}
 ];
 const seenKey = key + '-seen-build';

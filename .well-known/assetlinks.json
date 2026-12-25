@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.tomo180sx.mygarage",
+        "sha256_cert_fingerprints": ["01:1C:31:D9:8B:75:02:A5:56:2F:EE:03:A1:81:97:12:4C:1D:9C:DB:51:BB:B9:F3:AF:ED:04:94:2A:17:A1:DF"]
+      }
+    }]

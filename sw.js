@@ -1,6 +1,6 @@
-// マイガレージ Service Worker
+// 愛車カルテ Service Worker
 // アプリを更新して公開するときは、CACHE の番号を1つ上げてください。
-const CACHE = 'my-garage-shell-13';
+const CACHE = 'my-garage-shell-14';
 const SHELL = [
   './',
   './index.html',
@@ -115,7 +115,7 @@ async function checkScheduledReminders() {
       if (!entry || typeof entry.key !== 'string' || log[entry.key]) continue;
       if (!(entry.from <= today) || (entry.until && today > entry.until)) continue;
       const body = entry.text || relation(entry.label, entry.target, today);
-      await self.registration.showNotification(entry.title || 'マイガレージ', {
+      await self.registration.showNotification(entry.title || '愛車カルテ', {
         body,
         tag: entry.key.split('|').slice(0, 3).join('|'),
         icon: 'icons/icon-192-v2.png',

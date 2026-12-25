@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マイガレージ</title>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>愛車カルテ</title>
 <meta name="description" content="愛車の整備記録・給油と燃費・車検や保険の期限・書類の写真を端末内で管理するアプリ">
 <meta name="theme-color" content="#1b3328">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192-v2.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192-v2.png">
 <style>
-@font-face{font-family:GarageTitle;font-weight:600;font-display:swap;src:url(data:font/woff;base64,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) format("woff")}
+@font-face{font-family:GarageTitle;font-weight:600;font-display:swap;src:url(data:font/woff;base64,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) format("woff")}
 *{box-sizing:border-box}
 body{margin:0;background-color:#e7e1d5;background-image:radial-gradient(rgba(70,58,40,.14) 1.6px,transparent 2.1px),linear-gradient(180deg,#ece7dd 0%,#e2dbcd 100%);background-size:22px 22px,100% 100%;background-attachment:fixed;color:#18242f;font:16px/1.55 system-ui,sans-serif}
 header{background:radial-gradient(120% 160% at 15% 0%,#2f5544 0%,#1b3328 55%,#112018 100%);color:#efe4cc;padding:1.5rem max(5vw,calc((100vw - 900px)/2));border-bottom:4px solid #e89a45;display:flex;align-items:center;gap:1.1rem}
@@ -209,7 +209,7 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
   .interval{grid-template-columns:1fr 1fr}.interval button{grid-column:1/-1;justify-self:start}
 }
 </style>
-<header><img class="brand-icon" src="icons/icon-192-v2.png" alt=""><div><p class="brand-en">MAINTENANCE LOG</p><h1>マイガレージ</h1><p class="sub">整備・燃費・書類をまとめて記録</p></div></header>
+<header><img class="brand-icon" src="icons/icon-192-v2.png" alt=""><div><p class="brand-en">MAINTENANCE LOG</p><h1>愛車カルテ</h1><p class="sub">整備・燃費・書類をまとめて記録</p></div></header>
 <main>
 <nav class="view-nav" aria-label="画面切り替え">
 <button type="button" data-view="maint" aria-pressed="true">整備</button>
@@ -423,11 +423,11 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 </section>
 </main>
 <p id="message" role="status"></p>
-<dialog id="welcome" aria-label="マイガレージへようこそ">
+<dialog id="welcome" aria-label="愛車カルテへようこそ">
 <p class="welcome-progress">1 / 3</p>
 <div data-step="1">
 <img class="welcome-badge" src="icons/icon-192-v2.png" alt="">
-<h2>マイガレージへようこそ</h2>
+<h2>愛車カルテへようこそ</h2>
 <p>整備・給油・車検・書類を、この端末の中にまとめて記録できます。まずは愛車を登録しましょう。</p>
 <p class="odo" id="welcome-has-car" hidden></p>
 <form id="welcome-add"><label for="welcome-name">車の名前</label><div class="inline"><input id="welcome-name" maxlength="80" placeholder="例 BMW 320i"><button>登録</button></div></form>
@@ -469,7 +469,7 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <div id="print-area"></div>
 <dialog id="whatsnew" aria-label="更新のお知らせ">
 <img class="welcome-badge" src="icons/icon-192-v2.png" alt="">
-<h2>マイガレージが新しくなりました</h2>
+<h2>愛車カルテが新しくなりました</h2>
 <p class="odo" id="whatsnew-date"></p>
 <ul class="welcome-points" id="whatsnew-list"></ul>
 <p class="muted" id="whatsnew-note">気づいたことがあれば、設定の「ご意見・不具合を送る」から教えてください。</p>
@@ -678,7 +678,7 @@ function readLegacy() {
 }
 // ---- アップデートしてもデータを失わないための仕組み ----
 // appBuild はアプリを更新するたびに変える。新しい版で初めて開いたとき、更新前のデータを丸ごと控えておく。
-const appBuild = '2026.12.25.2';
+const appBuild = '2026.12.25.3';
 const supportedVersion = 1;
 let locked = false;  // 読めないデータがあるときは、上書きしないよう保存を止める
 let lockReason = '';
@@ -1245,7 +1245,7 @@ function renderItemCard(card, item, car) {
   card.due.className = 'due ' + info.level;
   card.due.hidden = !car;
   card.due.replaceChildren(...[info.text, info.dueDate && info.dueDate >= today() ?
-    el('a',{href:calendarUrl(info.dueDate,'【整備】'+(car?.name ?? '')+'　'+item.name,(car?.name ?? '')+'の'+item.name+'の目安日です。\n（マイガレージから登録）'),target:'_blank',rel:'noopener noreferrer',text:'カレンダーに登録'}) : null].filter(Boolean));
+    el('a',{href:calendarUrl(info.dueDate,'【整備】'+(car?.name ?? '')+'　'+item.name,(car?.name ?? '')+'の'+item.name+'の目安日です。\n（愛車カルテから登録）'),target:'_blank',rel:'noopener noreferrer',text:'カレンダーに登録'}) : null].filter(Boolean));
   card.thumbs.replaceChildren(...card.keptPhotos.map(photo => el('span',{class:'thumb'},
     el('img',{src:photo.image,alt:'作業の写真'}),
     el('button',{type:'button',class:'thumb-remove',text:'×','aria-label':'この写真を外す',onclick:() => { card.keptPhotos = card.keptPhotos.filter(entry => entry.id !== photo.id); renderItemCard(card,item,active()); }}))));
@@ -1538,13 +1538,13 @@ function renderCalendar(car) {
   if (box.hidden) return;
   const plate = car.inspection.plate ? '\n登録番号：' + car.inspection.plate : '';
   byId('calendar-expiry').href = calendarUrl(expiry,'【車検満了日】' + car.name,
-    car.name + 'の車検満了日です。' + plate + '\n満了日：' + pretty(expiry) + '\n（マイガレージから登録）');
+    car.name + 'の車検満了日です。' + plate + '\n満了日：' + pretty(expiry) + '\n（愛車カルテから登録）');
   const notice = addDays(expiry,-reminderDays());
   const reminder = byId('calendar-reminder');
   reminder.hidden = notice <= today();
   reminder.textContent = 'お知らせ日を登録（' + reminderDays() + '日前）';
   if (!reminder.hidden) reminder.href = calendarUrl(notice,'【車検準備】' + car.name + '　満了まであと' + reminderDays() + '日',
-    car.name + 'の車検満了日（' + pretty(expiry) + '）の' + reminderDays() + '日前です。車検の予約や準備をしましょう。' + plate + '\n（マイガレージから登録）');
+    car.name + 'の車検満了日（' + pretty(expiry) + '）の' + reminderDays() + '日前です。車検の予約や準備をしましょう。' + plate + '\n（愛車カルテから登録）');
 }
 function renderInspection(car) {
   const info = car?.inspection;
@@ -1629,7 +1629,7 @@ function renderDeadlines(car) {
         el('span',{class:'status-text '+level,text:pretty(date)+'　'+(days < 0 ? (-days)+'日過ぎています' : days === 0 ? '今日が期限です' : 'あと'+days+'日')}),
         el('small',{class:'history-detail',text:entry.days+'日前からお知らせ'+(entry.yearly ? '・毎年くり返す' : '')})),
       el('div',{class:'row-actions'},
-        days >= 0 ? el('a',{class:'action small-btn',href:calendarUrl(date,'【期限】'+entry.title+'（'+car.name+'）',car.name+'の「'+entry.title+'」の期限です。\n（マイガレージから登録）'),target:'_blank',rel:'noopener noreferrer',text:'カレンダー'}) : null,
+        days >= 0 ? el('a',{class:'action small-btn',href:calendarUrl(date,'【期限】'+entry.title+'（'+car.name+'）',car.name+'の「'+entry.title+'」の期限です。\n（愛車カルテから登録）'),target:'_blank',rel:'noopener noreferrer',text:'カレンダー'}) : null,
         el('button',{class:'secondary small-btn',text:'削除','aria-label':entry.title+'を削除',onclick:async () => {
           if (!confirm('「'+entry.title+'」を削除しますか？')) return;
           const current = active();
@@ -1830,7 +1830,7 @@ byId('notify-allow').onclick = async () => {
 };
 byId('notify-test').onclick = async () => {
   try {
-    await showSystemNotification('マイガレージ','通知のテストです。車検や整備の時期が近づくとこのようにお知らせします。','test');
+    await showSystemNotification('愛車カルテ','通知のテストです。車検や整備の時期が近づくとこのようにお知らせします。','test');
     say('テスト通知を送りました。');
   } catch { say('通知を送れませんでした。端末の通知設定をご確認ください。'); }
 };
@@ -1916,7 +1916,7 @@ byId('backup').onclick = async () => {
     try {
       const file = new File([blob],filename,{type:'application/json'});
       if (navigator.canShare?.({files:[file]})) {
-        await navigator.share({files:[file],title:'マイガレージのバックアップ'});
+        await navigator.share({files:[file],title:'愛車カルテのバックアップ'});
         await markBackup();
         say('バックアップを共有しました。保存先にGoogleドライブを選ぶと保存できます。');
         return;
@@ -2355,7 +2355,7 @@ function buildRecordBook(car) {
   if (withMemo) partHead.push('メモ');
   byId('print-area').replaceChildren(...[
     el('h1',{text:'整備記録簿'}),
-    el('p',{class:'print-meta',text:'作成日　'+pretty(today())+'　／　マイガレージで作成'}),
+    el('p',{class:'print-meta',text:'作成日　'+pretty(today())+'　／　愛車カルテで作成'}),
     el('dl',{class:'print-facts'},facts.flatMap(([label,value]) => [el('dt',{text:label}),el('dd',{text:value})])),
     el('h2',{text:'整備・交換の記録（'+rows.length+'件）'}),
     table(head,rows.map(row => [pretty(row.date),row.item,row.product,row.km,...(withCost ? [row.cost] : []),...(withMemo ? [row.memo] : [])])),
@@ -2583,6 +2583,12 @@ renderFeedback();
 // ---- 更新のお知らせ（新しい版で初めて開いたときに表示） ----
 // 版を上げるときは appBuild を変え、ここの先頭に変更点を追加する。
 const changelog = [
+  {build:'2026.12.25.3', date:'2026年12月25日', items:[
+    'アプリの名前が「愛車カルテ」に変わりました。記録はすべてそのまま引き継がれています。',
+    'アプリを更新する前のデータを、自動で控えるようにしました。困ったときは「設定 → 更新前のデータに戻す」で戻せます。',
+    'バックアップのお知らせを分かりやすくしました。長い間バックアップしていないときは、目立つ色でお知らせします。',
+    '設定に「ご意見・不具合を送る」を追加しました。使いにくいところや、ほしい機能を気軽に教えてください。'
+  ]},
   {build:'2026.12.25.2', date:'2026年12月25日', items:[
     'アプリを更新する前のデータを、自動で控えるようにしました。困ったときは「設定 → 更新前のデータに戻す」で戻せます。',
     'バックアップのお知らせを分かりやすくしました。長い間バックアップしていないときは、目立つ色でお知らせします。',

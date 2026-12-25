@@ -399,6 +399,9 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <p class="muted">データはこの端末の中だけにあります。バックアップをGoogleドライブに保存しておくと、機種変更や故障のときに「ファイルから復元」で戻せます。スマホでは共有メニューからGoogleドライブを選べます。</p>
 <p class="odo" id="backup-last"></p>
 <p class="odo" id="protect-state"></p><div class="actions" style="margin-top:0"><button type="button" id="protect-request" class="secondary" hidden>データ保護を有効にする</button></div>
+<p class="odo protect-off" id="safety-note" hidden></p>
+<p class="odo" id="prev-note" hidden></p>
+<div class="actions" style="margin-top:0"><button type="button" id="rescue-export" class="secondary" hidden>読み込めなかったデータを書き出す</button><button type="button" id="prev-restore" class="secondary" hidden>更新前のデータに戻す</button></div>
 <fieldset class="scope"><legend>バックアップに入れる写真</legend>
 <label class="check"><input type="radio" name="backup-scope" value="documents">書類の写真だけ（車検証・保険など）<small id="size-documents"></small></label>
 <label class="check"><input type="radio" name="backup-scope" value="all">すべての写真（整備・カスタム・事故の写真、愛車の写真も）<small id="size-all"></small></label>
@@ -661,30 +664,60 @@ function readLegacy() {
   if (!valid(parsed)) throw new Error('invalid');
   return parsed;
 }
+// ---- アップデートしてもデータを失わないための仕組み ----
+// appBuild はアプリを更新するたびに変える。新しい版で初めて開いたとき、更新前のデータを丸ごと控えておく。
+const appBuild = '2026.12.25';
+const supportedVersion = 1;
+let locked = false;  // 読めないデータがあるときは、上書きしないよう保存を止める
+let lockReason = '';
+async function keepSnapshot(stored) {
+  try {
+    const meta = await idbGet('meta');
+    if (meta?.build === appBuild) return;
+    if (stored?.cars?.length) await idbPut({build:meta?.build ?? '以前の版',savedAt:Date.now(),data:stored},'state-prev');
+    await idbPut({build:appBuild},'meta');
+  } catch {}
+}
+async function keepRescue(stored) {
+  try { if (await idbGet('state-rescue') === undefined) await idbPut({savedAt:Date.now(),data:stored},'state-rescue'); } catch {}
+}
 async function load() {
   try { db = await openDb(); } catch { db = null; }
   try {
     if (db) {
       const stored = await idbGet();
       if (stored !== undefined) {
-        if (!valid(stored)) throw new Error('invalid');
-        state = stored;
+        if (typeof stored?.version === 'number' && stored.version > supportedVersion) {
+          locked = true; lockReason = 'newer';
+        } else if (!valid(stored)) {
+          locked = true; lockReason = 'invalid';
+          await keepRescue(stored);
+        } else {
+          state = stored;
+          await keepSnapshot(stored);
+        }
       } else {
         // 旧版（localStorage）のデータを移行。旧データは消さずに残す。
         const legacy = readLegacy();
         if (legacy) { await idbPut(legacy); state = legacy; }
+        else { try { await idbPut({build:appBuild},'meta'); } catch {} }
       }
     } else {
       const legacy = readLegacy();
       if (legacy) state = legacy;
     }
-  } catch { say('端末内のデータを読み込めませんでした。'); }
+  } catch { locked = true; lockReason = 'invalid'; }
   ready = true;
+  if (locked) say(lockMessage());
   navigator.storage?.persist?.().catch(() => {});
   saveSchedule();
 }
+const lockMessage = () => lockReason === 'newer'
+  ? '新しい版のアプリで保存されたデータです。データを守るため保存を止めています。アプリを最新にしてください。'
+  : '保存されたデータを読み込めませんでした。データは消さずに残してあり、上書きしないよう保存を止めています。';
 async function commit(next) {
   if (!ready) return false;
+  if (locked) { say(lockMessage()); return false; }
   if (writing) { say('保存中です。少し待ってからもう一度お試しください。'); return false; }
   writing = true;
   try {
@@ -957,7 +990,7 @@ function showView(next) {
   view = next;
   for (const button of document.querySelectorAll('.view-nav button')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
   for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = !panel.dataset.panel.split(' ').includes(view);
-  if (view === 'settings') { updateUsage(); renderReminderSettings(); renderBackupSizes(); renderProtection(); }
+  if (view === 'settings') { updateUsage(); renderReminderSettings(); renderBackupSizes(); renderProtection(); renderSafety(); }
   scrollTo({top:Math.min(scrollY,byId('alerts').offsetTop),behavior:'instant'});
 }
 for (const button of document.querySelectorAll('.view-nav button')) button.onclick = () => showView(button.dataset.view);
@@ -2463,6 +2496,44 @@ byId('lock-docs').onclick = () => { renderEmergencyView(); byId('lock-main').hid
 byId('lock-docs-back').onclick = () => { byId('lock-emergency').hidden = true; byId('lock-main').hidden = false; };
 addEventListener('online',() => checkOnlineLock());
 
+// ---- アップデート時のデータ保護（更新前の控え・読めないデータの書き出し） ----
+async function renderSafety() {
+  const lockNote = byId('safety-note'), rescueButton = byId('rescue-export');
+  lockNote.hidden = rescueButton.hidden = !locked;
+  if (locked) lockNote.textContent = lockMessage();
+  const prevNote = byId('prev-note'), prevButton = byId('prev-restore');
+  let prev;
+  try { prev = db ? await idbGet('state-prev') : undefined; } catch {}
+  const usable = !locked && prev && valid(prev.data);
+  prevNote.hidden = prevButton.hidden = !usable;
+  if (usable) prevNote.textContent = '更新前のデータの控え：' + new Intl.DateTimeFormat('ja-JP',{dateStyle:'medium',timeStyle:'short'}).format(new Date(prev.savedAt)) + '（車 ' + prev.data.cars.length + '台）';
+}
+function downloadJson(data, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const link = el('a',{href:url,download:filename});
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+}
+byId('rescue-export').onclick = async () => {
+  let raw;
+  try { raw = db ? await idbGet() : JSON.parse(localStorage.getItem(key) ?? 'null'); } catch {}
+  if (raw === undefined || raw === null) { say('書き出せるデータが見つかりませんでした。'); return; }
+  downloadJson(raw,'my-garage-rescue-' + today() + '.json');
+  say('保存されていたデータをそのまま書き出しました。新しい版のアプリで「ファイルから復元」すると戻せます。');
+};
+byId('prev-restore').onclick = async () => {
+  let prev;
+  try { prev = await idbGet('state-prev'); } catch {}
+  if (!prev || !valid(prev.data)) { say('更新前のデータの控えが見つかりませんでした。'); return; }
+  if (!confirm('アプリを更新する前のデータに戻します。それ以降に記録した内容は消えます。よろしいですか？')) return;
+  const current = state;
+  if (!await commit(prev.data)) return;
+  try { await idbPut({build:appBuild,savedAt:Date.now(),data:current},'state-prev'); } catch {}
+  selectCar(state.cars[0]?.id);
+  render(); renderSafety();
+  say('更新前のデータに戻しました。（戻す前のデータは控えに入れ替えてあります）');
+};
+
 // ---- 画面全体の更新 ----
 function render() {
   const car = active();
@@ -2493,7 +2564,9 @@ load().then(() => {
   checkReminders();
   registerBackgroundCheck();
   checkOnlineLock();
-  if (!state.settings?.onboarded && !state.cars.length) openWelcome();
+  if (!locked && !state.settings?.onboarded && !state.cars.length) openWelcome();
+  renderSafety();
+  if (locked) showView('settings');
 });
 // 日付が変わったときやアプリに戻ったときに表示と通知を更新
 document.addEventListener('visibilitychange', () => {

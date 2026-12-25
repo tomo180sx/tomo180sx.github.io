@@ -1,6 +1,6 @@
 // マイガレージ Service Worker
 // アプリを更新して公開するときは、CACHE の番号を1つ上げてください。
-const CACHE = 'my-garage-shell-11';
+const CACHE = 'my-garage-shell-12';
 const SHELL = [
   './',
   './index.html',

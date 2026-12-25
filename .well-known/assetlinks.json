@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.tomo180sx.mygarage",
-        "sha256_cert_fingerprints": ["01:1C:31:D9:8B:75:02:A5:56:2F:EE:03:A1:81:97:12:4C:1D:9C:DB:51:BB:B9:F3:AF:ED:04:94:2A:17:A1:DF"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.tomo180sx.mygarage",
+      "sha256_cert_fingerprints": [
+        "01:1C:31:D9:8B:75:02:A5:56:2F:EE:03:A1:81:97:12:4C:1D:9C:DB:51:BB:B9:F3:AF:ED:04:94:2A:17:A1:DF",
+        "2A:80:08:9B:5A:A4:CD:76:2A:98:55:8D:4E:30:53:E5:97:BB:B9:67:8A:76:B8:D6:DD:F1:43:63:C4:7C:91:5A"
+      ]
+    }
+  }
+]

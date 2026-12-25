@@ -173,7 +173,9 @@ label.check{display:flex;align-items:center;gap:.5rem;min-height:44px;margin:.35
 }
 @media(max-width:650px){.spec-row{grid-template-columns:1fr auto;gap:.2rem .5rem}.spec-row input{grid-column:1/-1;grid-row:2}.spec-row button{grid-column:2;grid-row:1}}
 /* はじめての案内 */
-#welcome{width:min(94vw,520px);padding:1.4rem}
+#welcome,#whatsnew{width:min(94vw,520px);padding:1.4rem}
+#whatsnew h2{font-size:1.25rem;margin-top:.4rem;text-align:center}
+#whatsnew .welcome-foot{justify-content:flex-end}
 #welcome h2{font-size:1.3rem;margin-top:.4rem}
 .welcome-progress{font-size:.85rem;color:#4f6070;font-weight:700;letter-spacing:.1em}
 .welcome-badge{display:block;width:64px;height:64px;border-radius:16px;margin:0 auto .75rem}
@@ -415,6 +417,8 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 
 <section class="about-app" data-panel="settings" hidden>
 <h2>このアプリについて</h2>
+<p class="muted" id="feedback-note" hidden>使いにくいところ、不具合、ほしい機能など、気軽にお送りください。テスト中のご意見はとても助かります。</p>
+<div class="actions"><button type="button" id="feedback-open" hidden>ご意見・不具合を送る</button><button type="button" id="whatsnew-open" class="secondary">更新のお知らせ</button></div>
 <div class="actions"><button type="button" id="guide-open" class="secondary">使い方の案内をもう一度見る</button><a class="action" href="terms.html" target="_blank" rel="noopener">利用規約</a><a class="action" href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></div>
 </section>
 </main>
@@ -463,6 +467,13 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 </div>
 </div></div>
 <div id="print-area"></div>
+<dialog id="whatsnew" aria-label="更新のお知らせ">
+<img class="welcome-badge" src="icons/icon-192-v2.png" alt="">
+<h2>マイガレージが新しくなりました</h2>
+<p class="odo" id="whatsnew-date"></p>
+<ul class="welcome-points" id="whatsnew-list"></ul>
+<div class="welcome-foot"><button type="button" id="whatsnew-feedback" class="link-btn" hidden>ご意見を送る</button><button type="button" id="whatsnew-close">閉じる</button></div>
+</dialog>
 <dialog id="document-preview" aria-label="写真"><form method="dialog"><button>閉じる</button></form><img id="document-image" alt=""></dialog>
 <script>
 'use strict';
@@ -666,7 +677,7 @@ function readLegacy() {
 }
 // ---- アップデートしてもデータを失わないための仕組み ----
 // appBuild はアプリを更新するたびに変える。新しい版で初めて開いたとき、更新前のデータを丸ごと控えておく。
-const appBuild = '2026.12.25';
+const appBuild = '2026.12.25.2';
 const supportedVersion = 1;
 let locked = false;  // 読めないデータがあるときは、上書きしないよう保存を止める
 let lockReason = '';
@@ -868,9 +879,19 @@ function computeAlerts() {
   const hasData = state.cars.length > 0;
   const last = state.settings?.lastBackup;
   const since = state.settings?.since;
-  if (hasData && !last && since && daysUntil(since) <= -7) alerts.push({key:'backup|first', level:'info', action:'backup', title:'バックアップのお知らせ', body:'使い始めて1週間たちました。まだバックアップがありません。もしもの時のために保存しておきましょう。'});
-  else if (hasData && !last) alerts.push({key:'backup|none', level:'info', notify:false, action:'backup', title:'バックアップ', body:'まだバックアップがありません。もしもの時のために保存しておきましょう。'});
-  else if (hasData && daysUntil(last) <= -30) alerts.push({key:'backup|'+last, level:'info', action:'backup', title:'バックアップのお知らせ', body:'前回のバックアップから'+(-daysUntil(last))+'日たちました。'});
+  const warn = '　スマホの故障や機種変更でデータが消えると、元に戻せません。';
+  if (hasData && !last) {
+    const ago = since ? -daysUntil(since) : 0;
+    if (ago >= 30) {
+      const step = Math.floor(ago/30);
+      alerts.push({key:'backup|first|'+step, level:'soon', action:'backup', title:'バックアップのお知らせ', body:'使い始めて'+ago+'日、まだ一度もバックアップしていません。'+warn});
+    } else if (ago >= 7) alerts.push({key:'backup|first', level:'info', action:'backup', title:'バックアップのお知らせ', body:'使い始めて1週間たちました。まだバックアップがありません。もしもの時のために保存しておきましょう。'});
+    else alerts.push({key:'backup|none', level:'info', notify:false, action:'backup', title:'バックアップ', body:'まだバックアップがありません。もしもの時のために保存しておきましょう。'});
+  } else if (hasData && daysUntil(last) <= -30) {
+    const ago = -daysUntil(last), step = Math.floor(ago/30);
+    alerts.push({key:'backup|'+last+(step > 1 ? '|'+step : ''), level:ago >= 60 ? 'soon' : 'info', action:'backup', title:'バックアップのお知らせ',
+      body:'前回のバックアップから'+ago+'日たちました。'+(ago >= 60 ? 'それ以降の記録や写真はバックアップされていません。'+warn : '新しい記録も保存しておきましょう。')});
+  }
   return alerts.sort((a,b) => (levelRank[b.level] ?? -1) - (levelRank[a.level] ?? -1));
 }
 function computeSchedule() {
@@ -897,8 +918,15 @@ function computeSchedule() {
   }
   const last = state.settings?.lastBackup;
   const since = state.settings?.since;
-  if (state.cars.length && !last && since) push('backup|first', addDays(since,7), null, 'バックアップのお知らせ', '', null, '使い始めて1週間たちました。まだバックアップがありません。設定タブから保存しましょう。');
-  if (state.cars.length && last) push('backup|'+last, addDays(last,30), null, 'バックアップのお知らせ', '', null, '前回のバックアップから30日以上たちました。設定タブから保存しましょう。');
+  const msg = '設定タブの「バックアップを保存」から保存しましょう。';
+  if (state.cars.length && !last && since) {
+    push('backup|first', addDays(since,7), addDays(since,29), 'バックアップのお知らせ', '', null, '使い始めて1週間たちました。まだバックアップがありません。'+msg);
+    for (let step = 1; step <= 12; step++) push('backup|first|'+step, addDays(since,30*step), addDays(since,30*step+29), 'バックアップのお知らせ', '', null, 'まだ一度もバックアップしていません。データが消えると戻せません。'+msg);
+  }
+  if (state.cars.length && last) {
+    push('backup|'+last, addDays(last,30), addDays(last,59), 'バックアップのお知らせ', '', null, '前回のバックアップから30日以上たちました。'+msg);
+    for (let step = 2; step <= 12; step++) push('backup|'+last+'|'+step, addDays(last,30*step), addDays(last,30*step+29), 'バックアップのお知らせ', '', null, '前回のバックアップから'+(30*step)+'日以上たちました。データが消えると戻せません。'+msg);
+  }
   return schedule;
 }
 function saveSchedule() {
@@ -2534,6 +2562,53 @@ byId('prev-restore').onclick = async () => {
   say('更新前のデータに戻しました。（戻す前のデータは控えに入れ替えてあります）');
 };
 
+// ---- ご意見・不具合を送る（送り先のフォームURLを入れると表示される） ----
+const FEEDBACK_URL = '';
+function openFeedback() {
+  if (!FEEDBACK_URL) return;
+  const android = (navigator.userAgent.match(/Android [\d.]+/) ?? [''])[0];
+  const info = 'アプリの版 ' + appBuild + '／' + (android || 'Android以外') + '／' + (matchMedia('(display-mode: standalone)').matches ? 'アプリ' : 'ブラウザ');
+  open(FEEDBACK_URL.replace('{info}',encodeURIComponent(info)),'_blank','noopener');
+}
+function renderFeedback() {
+  byId('feedback-open').hidden = !FEEDBACK_URL;
+  byId('whatsnew-feedback').hidden = !FEEDBACK_URL;
+  byId('feedback-note').hidden = !FEEDBACK_URL;
+}
+byId('feedback-open').onclick = openFeedback;
+byId('whatsnew-feedback').onclick = () => { byId('whatsnew').close(); openFeedback(); };
+renderFeedback();
+
+// ---- 更新のお知らせ（新しい版で初めて開いたときに表示） ----
+// 版を上げるときは appBuild を変え、ここの先頭に変更点を追加する。
+const changelog = [
+  {build:'2026.12.25.2', date:'2026年12月25日', items:[
+    'アプリを更新する前のデータを、自動で控えるようにしました。困ったときは「設定 → 更新前のデータに戻す」で戻せます。',
+    'バックアップのお知らせを分かりやすくしました。長い間バックアップしていないときは、目立つ色でお知らせします。',
+    '設定に「更新のお知らせ」を追加しました。いつでもこの内容を見直せます。'
+  ]}
+];
+const seenKey = key + '-seen-build';
+function showWhatsNew() {
+  const latest = changelog[0];
+  byId('whatsnew-date').textContent = latest.date + 'の更新';
+  byId('whatsnew-list').replaceChildren(...latest.items.map(text => el('li',{text})));
+  byId('whatsnew').showModal();
+}
+function checkWhatsNew() {
+  let seen = null;
+  try { seen = localStorage.getItem(seenKey); } catch {}
+  const mark = () => { try { localStorage.setItem(seenKey,appBuild); } catch {} };
+  if (seen === appBuild) return;
+  // はじめての人（車がまだない）には出さず、今の版を既読にする
+  if (locked || !state.cars.length || changelog[0]?.build !== appBuild) { mark(); return; }
+  if (byId('welcome').open) return;
+  mark();
+  showWhatsNew();
+}
+byId('whatsnew-close').onclick = () => byId('whatsnew').close();
+byId('whatsnew-open').onclick = showWhatsNew;
+
 // ---- 画面全体の更新 ----
 function render() {
   const car = active();
@@ -2567,6 +2642,7 @@ load().then(() => {
   if (!locked && !state.settings?.onboarded && !state.cars.length) openWelcome();
   renderSafety();
   if (locked) showView('settings');
+  else checkWhatsNew();
 });
 // 日付が変わったときやアプリに戻ったときに表示と通知を更新
 document.addEventListener('visibilitychange', () => {

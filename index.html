@@ -186,6 +186,19 @@ label.check{display:flex;align-items:center;gap:.5rem;min-height:44px;margin:.35
 .welcome-points li{display:list-item;border:0;padding:.2rem 0}
 .link-btn{background:none;color:#4f6070;text-decoration:underline;padding:.4rem;min-height:36px}
 .protect-on{background:#e7f4ec;color:#1d5b34}
+.status-list{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.45rem}
+.status-list li{border:0!important;padding:0!important;margin:0}
+.status-list li button span:first-child{white-space:nowrap}
+.status-list li button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;padding:.7rem .85rem;border-radius:12px;background:#eef5ef;color:#1b3328;font-weight:700;cursor:pointer}
+.status-list li button span:last-child{font-weight:600;text-align:right}
+.status-list li.warn button{background:#fdf1e4;color:#7a4510}
+.status-list li.bad button{background:#fbe3e1;color:#8a1f17}
+.status-list li button:focus-visible{outline:3px solid #2f8a5f;outline-offset:2px}
+.h2-sub{display:block;font-size:.78rem;font-weight:600;color:#6b7c72;margin-top:.15rem;font-family:inherit}
+.primary-big{font-size:1.08rem;padding:.85rem 1.4rem;width:100%}
+.hint-box{margin:.7rem 0 .2rem;padding:.7rem .85rem;border-radius:12px;background:#f3f6f2;font-size:.92rem}
+details.trouble{margin-top:1rem;border-top:1px solid #e3e7e2;padding-top:.6rem}
+details.trouble summary{cursor:pointer;font-weight:700;color:#4a5a50;padding:.3rem 0}
 .protect-off{background:#fdf1e4;color:#7a4510}
 /* オンライン確認（広告の開始時に有効化） */
 #offline-lock{position:fixed;inset:0;z-index:30;overflow:auto;background:#e7e1d5;padding:1.5rem 1rem 3rem}
@@ -380,6 +393,43 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <ul id="document-list"></ul>
 </section>
 
+<section class="settings-status" data-panel="settings" hidden>
+<h2>いまの状態</h2>
+<ul class="status-list" id="status-list"></ul>
+</section>
+
+<section class="backup" id="backup-section" data-panel="settings" hidden>
+<h2>バックアップ<small class="h2-sub">スマホの故障・機種変更に備える</small></h2>
+<p class="muted">記録はこの端末の中だけにあります。バックアップを保存しておくと、スマホが壊れたときや機種変更のときに「ファイルから復元」で元に戻せます。</p>
+<p class="odo" id="backup-last"></p>
+<fieldset class="scope"><legend>バックアップに入れる写真</legend>
+<label class="check"><input type="radio" name="backup-scope" value="documents">書類の写真だけ（軽い・おすすめ）<small id="size-documents"></small></label>
+<label class="check"><input type="radio" name="backup-scope" value="all">整備やカスタムの写真も全部<small id="size-all"></small></label>
+</fieldset>
+<p class="note">日付・距離・費用・メモなどの記録は、どちらを選んでもすべて入ります。</p>
+<div class="actions"><button id="backup" class="primary-big">バックアップを保存</button></div>
+<p class="hint-box">保存したファイルは、<strong>Googleドライブに入れておくと安心</strong>です。スマホでは保存のときに出る共有メニューから「ドライブ」を選べます。</p>
+<div class="actions"><a class="action" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Googleドライブを開く</a><button id="restore" class="secondary">ファイルから復元</button></div>
+<input hidden id="file" type="file" accept=".json,application/json,text/plain,application/octet-stream">
+<details class="trouble" id="trouble"><summary>困ったときは</summary>
+<p class="odo" id="protect-state"></p><div class="actions" style="margin-top:0"><button type="button" id="protect-request" class="secondary" hidden>データ保護を有効にする</button></div>
+<p class="odo protect-off" id="safety-note" hidden></p>
+<p class="odo" id="prev-note" hidden></p>
+<div class="actions" style="margin-top:0"><button type="button" id="rescue-export" class="secondary" hidden>読み込めなかったデータを書き出す</button><button type="button" id="prev-restore" class="secondary" hidden>更新前のデータに戻す</button></div>
+<p class="note">「書類の写真だけ」のバックアップから同じ端末で復元したときは、端末に残っている整備などの写真はそのまま残ります。</p>
+<p class="note" id="usage"></p>
+<p class="note">記録と写真はこの端末の中だけに保存され、外部へ送信されません。ブラウザの「サイトのデータ」を削除したり、アプリを削除したりするとデータも消えるため、定期的なバックアップをおすすめします。</p>
+</details>
+</section>
+
+<section class="reminder" id="reminder-section" data-panel="settings" hidden>
+<h2>お知らせ</h2>
+<label for="reminder-days">車検満了日の何日前からお知らせするか</label><form id="reminder-form" class="reminder-form"><input type="number" id="reminder-days" min="1" max="365" step="1" required inputmode="numeric"><span>日前</span><button>保存</button></form>
+<p class="note">整備は「目安の30日前」か「残り500km」から、保険・税金などは期限ごとに決めた日数から、バックアップは前回から30日たつとお知らせします。</p>
+<p class="notify-state" id="notify-state"></p><p class="odo" id="next-alert" hidden></p><div class="actions"><button type="button" id="notify-allow">通知を許可する</button><button type="button" id="notify-test" class="secondary">テスト通知を送る</button></div>
+<p class="note">端末の通知は、アプリを開いたときに確認して届きます。ホーム画面に追加したアプリでは、閉じている間も1日1回程度確認されます（端末の状態によって遅れたり届かないことがあります）。</p>
+</section>
+
 <section class="items-settings" data-panel="settings" hidden>
 <h2>交換項目と製品</h2>
 <p class="muted">交換サイクル（距離・期間）を決めると、整備タブに次回の目安が出て、時期が近づくとお知らせします。空欄にするとサイクルなしになります。</p>
@@ -388,35 +438,9 @@ dialog img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margi
 <div id="item-settings"></div>
 </section>
 
-<section class="reminder" data-panel="settings" hidden>
-<h2>お知らせ</h2>
-<label for="reminder-days">車検満了日の何日前からお知らせするか</label><form id="reminder-form" class="reminder-form"><input type="number" id="reminder-days" min="1" max="365" step="1" required inputmode="numeric"><span>日前</span><button>保存</button></form>
-<p class="note">整備は「目安の30日前」か「残り500km」から、保険・税金などは期限ごとに決めた日数から、バックアップは前回から30日たつとお知らせします。</p>
-<p class="notify-state" id="notify-state"></p><div class="actions"><button type="button" id="notify-allow">通知を許可する</button><button type="button" id="notify-test" class="secondary">テスト通知を送る</button></div>
-<p class="note">端末の通知は、アプリを開いたときに確認して届きます。ホーム画面に追加したアプリでは、閉じている間も1日1回程度確認されます（端末の状態によって遅れたり届かないことがあります）。</p>
-</section>
-
-<section class="backup" data-panel="settings" hidden>
-<h2>Googleドライブ用バックアップ</h2>
-<p class="muted">データはこの端末の中だけにあります。バックアップをGoogleドライブに保存しておくと、機種変更や故障のときに「ファイルから復元」で戻せます。スマホでは共有メニューからGoogleドライブを選べます。</p>
-<p class="odo" id="backup-last"></p>
-<p class="odo" id="protect-state"></p><div class="actions" style="margin-top:0"><button type="button" id="protect-request" class="secondary" hidden>データ保護を有効にする</button></div>
-<p class="odo protect-off" id="safety-note" hidden></p>
-<p class="odo" id="prev-note" hidden></p>
-<div class="actions" style="margin-top:0"><button type="button" id="rescue-export" class="secondary" hidden>読み込めなかったデータを書き出す</button><button type="button" id="prev-restore" class="secondary" hidden>更新前のデータに戻す</button></div>
-<fieldset class="scope"><legend>バックアップに入れる写真</legend>
-<label class="check"><input type="radio" name="backup-scope" value="documents">書類の写真だけ（車検証・保険など）<small id="size-documents"></small></label>
-<label class="check"><input type="radio" name="backup-scope" value="all">すべての写真（整備・カスタム・事故の写真、愛車の写真も）<small id="size-all"></small></label>
-</fieldset>
-<p class="note">整備などの記録（日付・距離・費用・メモ）は、どちらを選んでもすべて入ります。「書類の写真だけ」から同じ端末で復元したときは、端末に残っている整備などの写真はそのまま残ります。</p>
-<div class="actions"><button id="backup">バックアップを保存</button><a class="action" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Googleドライブを開く</a><button id="restore" class="secondary">ファイルから復元</button></div>
-<input hidden id="file" type="file" accept=".json,application/json,text/plain,application/octet-stream">
-<p class="note" id="usage"></p>
-<p class="note">記録と写真はこの端末の中だけに保存され、外部へ送信されません。ブラウザの「サイトのデータ」を削除したり、アプリを削除したりするとデータも消えるため、定期的なバックアップをおすすめします。</p>
-</section>
-
 <section class="about-app" data-panel="settings" hidden>
 <h2>このアプリについて</h2>
+<p class="odo" id="app-version"></p>
 <p class="muted" id="feedback-note" hidden>使いにくいところ、不具合、ほしい機能など、気軽にお送りください。テスト中のご意見はとても助かります。</p>
 <div class="actions"><button type="button" id="feedback-open" hidden>ご意見・不具合を送る</button><button type="button" id="whatsnew-open" class="secondary">更新のお知らせ</button></div>
 <div class="actions"><button type="button" id="guide-open" class="secondary">使い方の案内をもう一度見る</button><a class="action" href="terms.html" target="_blank" rel="noopener">利用規約</a><a class="action" href="privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></div>
@@ -678,7 +702,7 @@ function readLegacy() {
 }
 // ---- アップデートしてもデータを失わないための仕組み ----
 // appBuild はアプリを更新するたびに変える。新しい版で初めて開いたとき、更新前のデータを丸ごと控えておく。
-const appBuild = '2026.12.25.3';
+const appBuild = '2026.12.26';
 const supportedVersion = 1;
 let locked = false;  // 読めないデータがあるときは、上書きしないよう保存を止める
 let lockReason = '';
@@ -1019,7 +1043,7 @@ function showView(next) {
   view = next;
   for (const button of document.querySelectorAll('.view-nav button')) button.setAttribute('aria-pressed',String(button.dataset.view === view));
   for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = !panel.dataset.panel.split(' ').includes(view);
-  if (view === 'settings') { updateUsage(); renderReminderSettings(); renderBackupSizes(); renderProtection(); renderSafety(); }
+  if (view === 'settings') { updateUsage(); renderReminderSettings(); renderBackupSizes(); renderProtection(); renderSafety(); renderStatus(); }
   scrollTo({top:Math.min(scrollY,byId('alerts').offsetTop),behavior:'instant'});
 }
 for (const button of document.querySelectorAll('.view-nav button')) button.onclick = () => showView(button.dataset.view);
@@ -2583,6 +2607,11 @@ renderFeedback();
 // ---- 更新のお知らせ（新しい版で初めて開いたときに表示） ----
 // 版を上げるときは appBuild を変え、ここの先頭に変更点を追加する。
 const changelog = [
+  {build:'2026.12.26', date:'2026年12月26日', items:[
+    '設定画面を見やすく並べ替えました。いちばん上に「いまの状態」（通知・最後のバックアップ・データ保護）が出ます。',
+    'バックアップのボタンを大きくして、Googleドライブへの入れ方を分かりやすくしました。',
+    'お知らせの欄に「次のお知らせ予定」を表示するようにしました。'
+  ]},
   {build:'2026.12.25.3', date:'2026年12月25日', items:[
     'アプリの名前が「愛車カルテ」に変わりました。記録はすべてそのまま引き継がれています。',
     'アプリを更新する前のデータを、自動で控えるようにしました。困ったときは「設定 → 更新前のデータに戻す」で戻せます。',
@@ -2616,6 +2645,45 @@ function checkWhatsNew() {
 byId('whatsnew-close').onclick = () => byId('whatsnew').close();
 byId('whatsnew-open').onclick = showWhatsNew;
 
+// ---- 設定：いまの状態・次のお知らせ・版の表示 ----
+function jpDate(iso) { const [y,m,d] = iso.split('-').map(Number); return y + '年' + m + '月' + d + '日'; }
+function goSection(id) { const target = byId(id); if (!target) return; if (id === 'trouble') target.open = true; target.scrollIntoView({behavior:'smooth',block:'start'}); }
+async function renderStatus() {
+  const list = byId('status-list'); if (!list) return;
+  const rows = [];
+  if (locked) rows.push({level:'bad', label:'データ', value:'読み込めませんでした（保存を止めています）', go:'trouble'});
+  // 通知
+  if (!notifySupported()) rows.push({level:'', label:'通知', value:'アプリ内の表示でお知らせ', go:'reminder-section'});
+  else {
+    const p = Notification.permission;
+    rows.push(p === 'granted' ? {level:'', label:'通知', value:'オン', go:'reminder-section'}
+      : p === 'denied' ? {level:'warn', label:'通知', value:'ブロック中（端末の設定で許可）', go:'reminder-section'}
+      : {level:'warn', label:'通知', value:'まだ許可されていません', go:'reminder-section'});
+  }
+  // バックアップ
+  const last = state.settings?.lastBackup;
+  if (!state.cars.length) rows.push({level:'', label:'バックアップ', value:'記録を始めたら保存しましょう', go:'backup-section'});
+  else if (!last) rows.push({level:'warn', label:'バックアップ', value:'まだありません', go:'backup-section'});
+  else { const ago = -daysUntil(last); rows.push({level: ago >= 60 ? 'bad' : ago >= 30 ? 'warn' : '', label:'バックアップ', value:(ago <= 0 ? '今日' : ago + '日前') + '（' + Number(last.slice(5,7)) + '/' + Number(last.slice(8,10)) + '）', go:'backup-section'}); }
+  // データ保護
+  try {
+    const persisted = await navigator.storage?.persisted?.();
+    if (persisted !== undefined) rows.push({level: persisted ? '' : 'warn', label:'データ保護', value: persisted ? '有効' : '未設定', go:'trouble'});
+  } catch {}
+  list.replaceChildren(...rows.map(r => el('li',{class:r.level||null},el('button',{type:'button',onclick:() => goSection(r.go)},el('span',{text:r.label}),el('span',{text:r.value})))));
+  // 困ったとき：読めないデータがあるときは開いておく
+  if (locked) byId('trouble').open = true;
+  // 次のお知らせ
+  const next = byId('next-alert');
+  const today = new Date().toISOString().slice(0,10);
+  let upcoming = [];
+  try { upcoming = computeSchedule().filter(x => x.from > today && !x.key.startsWith('backup')).sort((a,b) => a.from < b.from ? -1 : 1); } catch {}
+  next.hidden = !upcoming.length;
+  if (upcoming.length) { const u = upcoming[0]; next.textContent = '次のお知らせ予定：' + jpDate(u.from) + '　' + (u.label || u.title); }
+  // 版
+  const ver = byId('app-version'); if (ver) ver.textContent = 'アプリの版：' + appBuild;
+}
+
 // ---- 画面全体の更新 ----
 function render() {
   const car = active();
@@ -2634,7 +2702,7 @@ function render() {
   renderDocuments(car);
   renderItemSettings();
   renderBackupInfo();
-  if (view === 'settings') { renderReminderSettings(); updateUsage(); }
+  if (view === 'settings') { renderReminderSettings(); updateUsage(); renderStatus(); }
 }
 
 // ---- 起動 ----

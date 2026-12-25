@@ -1,6 +1,6 @@
 // 愛車カルテ Service Worker
 // アプリを更新して公開するときは、CACHE の番号を1つ上げてください。
-const CACHE = 'my-garage-shell-14';
+const CACHE = 'my-garage-shell-15';
 const SHELL = [
   './',
   './index.html',
